@@ -1,0 +1,19 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>섀도 모아레 휨 측정</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1180px;padding:32px 24px;background:#f2f5f4;color:#183330;font:16px/1.55 "Malgun Gothic",sans-serif}h1{font-size:clamp(26px,4vw,42px);margin:.3em 0}h2{font-size:19px;margin:0 0 12px}main{display:grid;grid-template-columns:minmax(270px,0.8fr) minmax(310px,1.2fr);gap:18px}section{padding:22px;background:white;border:1px solid #d1dfda;border-radius:12px}label{display:block;margin:.6em 0}input,select,button{font:inherit;max-width:100%}input[type=number]{width:92px}button{border:0;border-radius:6px;padding:9px 14px;background:#156b58;color:white;cursor:pointer;margin:4px}button:disabled{opacity:.45}small{color:#45625b}canvas{width:100%;max-height:430px;object-fit:contain;image-rendering:pixelated;background:#ecf1ef}#metric{font-size:34px;font-weight:700;margin:8px 0}#legend{background:linear-gradient(90deg,#233777,#3cbaba,#ffe177);height:9px}summary{cursor:pointer} @media(max-width:740px){main{grid-template-columns:1fr}}
+</style><h1>섀도 모아레 휨 측정</h1><p>상부 카메라 C · 4단계 위상 이동 · 기준 평면 보정</p>
+<main><section><h2>카메라 영상</h2><p>시편만 포함하도록 같은 위치와 크기로 자른 8비트 흑백 PNG 4장을 순서대로 지정하세요.</p>
+<div id="sample"></div><details><summary>기준 평판 영상 4장 (선택)</summary><div id="flat"></div></details>
+<h2 style="margin-top:24px">측정 조건</h2>
+<label>한 차수 높이 (mm) <input id="period" type="number" step="any" value="0.25" min="0.000001"></label>
+<small>설계값 p = 0.25 mm, α = 45°, β = 0°. 교정 후에는 실측한 한 차수 높이를 입력하세요.</small>
+<label>높이 부호 <select id="sign"><option value="1">+1</option><option value="-1">−1</option></select></label>
+<label>최소 밝기 진폭 (DN) <input id="threshold" type="number" min="1" max="127" value="8"></label>
+<label>시편 온도 (°C) <input id="temp" type="number" step="any" placeholder="선택"></label>
+<button id="run">영상 분석</button><button id="demo">합성 예제 실행</button></section>
+<section><h2>평면 보정 높이 지도</h2><div id="metric">W — mm</div>
+<p id="status" role="status">영상을 지정하거나 30 × 30 mm 시편의 합성 예제를 실행하세요.</p>
+<canvas id="map" width="350" height="230" aria-label="평면 보정 상대 높이 지도"></canvas><div id="legend"></div><small id="scale">낮음 → 높음 · 회색은 제외 픽셀</small>
+<p id="details"></p><button disabled id="save">높이 지도 CSV 저장</button></section></main>
+<script src="core.js"></script><script src="app.js"></script></html>

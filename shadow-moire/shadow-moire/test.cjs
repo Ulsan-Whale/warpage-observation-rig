@@ -1,0 +1,14 @@
+const assert=require('node:assert/strict');
+const {measure,demo}=require('./core.js');
+const n=161, frames=demo(n), cfg={period:.25,sign:1,threshold:8};
+const calc=(f,r=null,options=cfg)=>measure(f,r,n,n,options);
+const result=calc(frames);
+assert.ok(Math.abs(result.W-.96114)<.001);
+assert.ok(result.raw>result.W);
+assert.equal(calc(frames,frames).W,0);
+assert.equal(calc(frames,null,{...cfg,sign:-1}).W,result.W);
+const blank=frames.map(f=>f.map(()=>100));
+assert.throws(()=>calc(blank),/유효 픽셀/);
+const gap=frames.map(f=>f.map((v,i)=>i%n===80?255:v));
+assert.throws(()=>calc(gap),/분리/);
+console.log('PASS: synthetic W =',result.W,'mm; raw range =',result.raw,'mm');
