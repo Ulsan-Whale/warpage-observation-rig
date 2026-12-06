@@ -314,10 +314,89 @@ function updateCore2() {
   var zg=55.6+gap*2.4; ctx1.beginPath(); ctx1.moveTo(mx(-26),mz(zg)); ctx1.lineTo(mx(26),mz(zg)); ctx1.stroke();
   ctx1.fillStyle="#1d4ed8"; ctx1.fillRect(mx(-16),mz(235),35,38); ctx1.fillStyle="#0f766e"; ctx1.fillRect(mx(112),mz(67),50,22);
 
-  var cv2=document.getElementById("cv_c2_ray"), ctx2=cv2.getContext("2d"); ctx2.clearRect(0,0,cv2.width,cv2.height);
-  ctx2.font="12px sans-serif"; ctx2.fillStyle="#0f172a";
-  ctx2.fillText("시편 유형: "+specType+" (휨 "+warp.toFixed(2)+" mm)", 20, 26);
-  ctx2.fillText(specType==="transparent" ? "무처리 투명 시편: 투과·이중반사로 상부 모아레 명암비 저하" : "불투명/백색 코팅 시편: 상면 산란으로 고대비 무늬 형성", 20, 265);
+  var cv2=document.getElementById("cv_c2_ray"), ctx2=cv2.getContext("2d");
+  ctx2.fillStyle="#ffffff"; ctx2.fillRect(0,0,cv2.width,cv2.height);
+  var gratY = 92 - (gap - 3.0) * 10;
+  var bendPx = warp * 28;
+  var specBaseY = 182;
+
+  ctx2.font="bold 11px sans-serif"; ctx2.fillStyle="#0f172a";
+  ctx2.fillText("Ronchi 격자 (간극 "+gap.toFixed(1)+" mm, Step "+phase+")", 16, 20);
+  ctx2.fillStyle="#334155";
+  for (var gx=70; gx<=390; gx+=20) {
+    ctx2.fillRect(gx, gratY, 10, 6);
+  }
+
+  ctx2.beginPath();
+  for (var i=0; i<=60; i++) {
+    var u = (i - 30) / 30;
+    var px = 230 + u * 150;
+    var py = specBaseY + bendPx * (u * u - 0.5);
+    if (i === 0) ctx2.moveTo(px, py); else ctx2.lineTo(px, py);
+  }
+  for (var i=60; i>=0; i--) {
+    var u = (i - 30) / 30;
+    var px = 230 + u * 150;
+    var py = specBaseY + bendPx * (u * u - 0.5) + 14;
+    ctx2.lineTo(px, py);
+  }
+  ctx2.closePath();
+  ctx2.fillStyle = specType==="opaque" ? "#94a3b8" : "rgba(56,189,248,0.28)";
+  ctx2.fill();
+  ctx2.strokeStyle = specType==="coated" ? "#0f172a" : "#0284c7";
+  ctx2.lineWidth = specType==="coated" ? 3.5 : 2.2;
+  ctx2.stroke();
+
+  var hitFrac = [-0.55, 0.0, 0.55];
+  for (var rIdx=0; rIdx<hitFrac.length; rIdx++) {
+    var u = hitFrac[rIdx];
+    var hx = 230 + u * 150;
+    var hy = specBaseY + bendPx * (u * u - 0.5);
+
+    ctx2.strokeStyle = "#f59e0b";
+    ctx2.lineWidth = 2.2;
+    ctx2.beginPath();
+    ctx2.moveTo(hx - 65, gratY + 6);
+    ctx2.lineTo(hx, hy);
+    ctx2.stroke();
+
+    if (specType === "transparent") {
+      ctx2.save();
+      ctx2.setLineDash([4, 3]);
+      ctx2.strokeStyle = "#dc2626";
+      ctx2.lineWidth = 2;
+      ctx2.beginPath();
+      ctx2.moveTo(hx, hy + 14);
+      ctx2.lineTo(hx + 26, hy + 46);
+      ctx2.stroke();
+      ctx2.restore();
+
+      ctx2.strokeStyle = "#60a5fa";
+      ctx2.lineWidth = 1.6;
+      ctx2.beginPath();
+      ctx2.moveTo(hx, hy);
+      ctx2.lineTo(hx, gratY - 22);
+      ctx2.stroke();
+    } else {
+      ctx2.strokeStyle = "#1d4ed8";
+      ctx2.lineWidth = 2.2;
+      ctx2.beginPath();
+      ctx2.moveTo(hx, hy);
+      ctx2.lineTo(hx, gratY - 22);
+      ctx2.stroke();
+    }
+  }
+
+  ctx2.font="11px sans-serif";
+  ctx2.fillStyle = specType==="transparent" ? "#b91c1c" : "#047857";
+  ctx2.fillText(
+    specType==="transparent"
+      ? "무처리 투명: 입사광 투과·이중반사(적색 점선)로 상부 무늬 명암비 저하"
+      : (specType==="coated"
+          ? "투명+백색 무광 코팅: 상면 산란 반사(청색 실선)로 명암비 복원"
+          : "기준 불투명 시편: 상면 산란 반사(청색 실선)로 고대비 무늬 형성"),
+    16, 272
+  );
 
   var cv3=document.getElementById("cv_c2_fringe"), ctx3=cv3.getContext("2d"); ctx3.clearRect(0,0,cv3.width,cv3.height);
   var modes=[{name:"기준 Si/Cu",c:0.92,o:0.5,g:0,ox:40},{name:"무처리 투명",c:0.2,o:0.68,g:0.09,ox:355},{name:"투명+백색코팅",c:0.86,o:0.52,g:0,ox:670}], sN=80;
