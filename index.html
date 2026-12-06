@@ -83,7 +83,7 @@
         <div class="charts-grid">
           <div class="chart-box"><div class="chart-title">1. 2루프 온도 응답</div><canvas id="cv_c1_temp" width="460" height="250"></canvas></div>
           <div class="chart-box"><div class="chart-title">2. 섀도 모아레 무늬 (p=0.25 mm)</div><canvas id="cv_c1_moire" width="460" height="250"></canvas></div>
-          <div class="chart-box"><div class="chart-title">3. 평면 제거 후 휨 지도</div><canvas id="cv_c1_height" width="460" height="250"></canvas></div>
+          <div class="chart-box"><div class="chart-title">3. 평면 제거 후 3D 휨 곡면 (드래그 회전)</div><canvas id="cv_c1_height" width="460" height="250" style="cursor:grab;"></canvas></div>
           <div class="chart-box"><div class="chart-title">4. 측면 카메라 A·B 프로파일</div><canvas id="cv_c1_edge" width="460" height="250"></canvas></div>
         </div>
       </div>
@@ -251,6 +251,79 @@ function drawHeatmap(canvasId, nx, ny, colorFn, drawSupports) {
   }
 }
 
+var c1Yaw = 0.62;
+function draw3DSurface(canvasId, X, Y, Z, nx, ny, zmin, zmax, Wval) {
+  var cv = document.getElementById(canvasId), ctx = cv.getContext("2d"), W = cv.width, H = cv.height;
+  ctx.clearRect(0, 0, W, H);
+  var step = 3;
+  var mX = Math.floor((nx - 1) / step), mY = Math.floor((ny - 1) / step);
+  var ca = Math.cos(c1Yaw), sa = Math.sin(c1Yaw), tilt = 0.52;
+  var zScale = 52.0;
+  function proj(x, y, z) {
+    var rx = x * ca - y * sa;
+    var ry = x * sa + y * ca;
+    return {
+      sx: W * 0.48 + rx * 7.8,
+      sy: H * 0.58 + ry * 7.8 * tilt - z * zScale,
+      depth: ry
+    };
+  }
+
+  // Base reference grid (z = 0 plane)
+  ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
+  var b0 = proj(-15, -15, 0), b1 = proj(15, -15, 0), b2 = proj(15, 15, 0), b3 = proj(-15, 15, 0);
+  ctx.beginPath();
+  ctx.moveTo(b0.sx, b0.sy); ctx.lineTo(b1.sx, b1.sy); ctx.lineTo(b2.sx, b2.sy); ctx.lineTo(b3.sx, b3.sy); ctx.closePath();
+  ctx.stroke(); ctx.setLineDash([]);
+
+  var quads = [];
+  var span = Math.max(1e-6, zmax - zmin);
+  for (var j = 0; j < mY; j++) {
+    for (var i = 0; i < mX; i++) {
+      var i0 = i * step, i1 = (i + 1) * step, j0 = j * step, j1 = (j + 1) * step;
+      var k00 = j0 * nx + i0, k10 = j0 * nx + i1, k11 = j1 * nx + i1, k01 = j1 * nx + i0;
+      var p00 = proj(X[k00], Y[k00], Z[k00]);
+      var p10 = proj(X[k10], Y[k10], Z[k10]);
+      var p11 = proj(X[k11], Y[k11], Z[k11]);
+      var p01 = proj(X[k01], Y[k01], Z[k01]);
+      var zAvg = 0.25 * (Z[k00] + Z[k10] + Z[k11] + Z[k01]);
+      quads.push({
+        pts: [p00, p10, p11, p01],
+        depth: 0.25 * (p00.depth + p10.depth + p11.depth + p01.depth),
+        t: (zAvg - zmin) / span
+      });
+    }
+  }
+  quads.sort(function(a, b) { return a.depth - b.depth; });
+
+  for (var q = 0; q < quads.length; q++) {
+    var item = quads[q], rgb = viridisColor(item.t);
+    ctx.fillStyle = "rgb(" + rgb[0] + "," + rgb[1] + "," + rgb[2] + ")";
+    ctx.strokeStyle = "rgba(15,23,42,0.22)";
+    ctx.lineWidth = 0.6;
+    ctx.beginPath();
+    ctx.moveTo(item.pts[0].sx, item.pts[0].sy);
+    ctx.lineTo(item.pts[1].sx, item.pts[1].sy);
+    ctx.lineTo(item.pts[2].sx, item.pts[2].sy);
+    ctx.lineTo(item.pts[3].sx, item.pts[3].sy);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  // Colorbar & labels
+  for (var y = 0; y < 120; y++) {
+    var rgb = viridisColor(1 - y / 119);
+    ctx.fillStyle = "rgb(" + rgb[0] + "," + rgb[1] + "," + rgb[2] + ")";
+    ctx.fillRect(W - 48, 36 + y, 10, 1.5);
+  }
+  ctx.strokeStyle = "#475569"; ctx.strokeRect(W - 48, 36, 10, 120);
+  ctx.fillStyle = "#0f172a"; ctx.font = "10px sans-serif";
+  ctx.fillText("+" + (zmax * 1000).toFixed(0) + "μm", W - 56, 30);
+  ctx.fillText((zmin * 1000).toFixed(0) + "μm", W - 56, 170);
+  ctx.fillText("순수 휨 W = " + Wval.toFixed(4) + " mm (마우스 좌우 드래그 회전)", 12, 18);
+}
+
 var c1LastCSV = "";
 function updateCore1() {
   var scen=document.getElementById("c1_scenario").value, targetT=parseFloat(document.getElementById("c1_target").value), limitT=parseFloat(document.getElementById("c1_limit").value);
@@ -268,7 +341,7 @@ function updateCore1() {
     blkArr[i]=blkArr[i-1]+(cmd-blkArr[i-1])*(1-Math.exp(-dtSec/140.0));
     spcArr[i]=spcArr[i-1]+((25.0+gain*(blkArr[i]-25.0))-spcArr[i-1])*(1-Math.exp(-dtSec/(liftOff?115.0:75.0)));
   }
-  var finalBlk=blkArr[nPts-1], finalSpc=spcArr[nPts-1], gN=75;
+  var finalBlk=blkArr[nPts-1], finalSpc=spcArr[nPts-1], gN=73;
   var X=new Float64Array(gN*gN), Y=new Float64Array(gN*gN), Zraw=new Float64Array(gN*gN);
   var baseW=0.96114*(Math.max(0,finalSpc-25.0)/(145.8-25.0))*(liftOff?0.985:1.0);
   var tx=0.002+0.0006*tcForce, ty=0.0015+0.0008*tcForce;
@@ -283,8 +356,7 @@ function updateCore1() {
 
   drawLineChart("cv_c1_temp", tArr, [{data:refArr,color:"#475569",dash:[5,4],label:"목표"},{data:blkArr,color:"#dc2626",dash:[],label:"블록(CH1)"},{data:spcArr,color:"#2563eb",dash:[],label:"시편(CH3)"}]);
   drawHeatmap("cv_c1_moire", gN, gN, function(idx){ var g=Math.round(255*(0.5+0.5*Math.cos((2*Math.PI/0.25)*Zraw[idx]+0.5*Math.PI*phaseStep))); return [g,g,g]; }, true);
-  var span=Math.max(1e-6, zmax-zmin);
-  drawHeatmap("cv_c1_height", gN, gN, function(idx){ return viridisColor((Zcorr[idx]-zmin)/span); }, false);
+  draw3DSurface("cv_c1_height", X, Y, Zcorr, gN, gN, zmin, zmax, W);
   var xg=new Float64Array(gN); for (var k=0; k<gN; k++) xg[k]=-15.0+(30.0*k)/(gN-1);
   drawLineChart("cv_c1_edge", xg, [{data:edgeA,color:"#0f172a",dash:[],label:"카메라 A(-Y)"},{data:edgeB,color:"#d97706",dash:[5,4],label:"카메라 B(+X)"}]);
 
@@ -323,21 +395,15 @@ function updateCore2() {
   ctx2.font="bold 11px sans-serif"; ctx2.fillStyle="#0f172a";
   ctx2.fillText("Ronchi 격자 (간극 "+gap.toFixed(1)+" mm, Step "+phase+")", 16, 20);
   ctx2.fillStyle="#334155";
-  for (var gx=70; gx<=390; gx+=20) {
-    ctx2.fillRect(gx, gratY, 10, 6);
-  }
+  for (var gx=70; gx<=390; gx+=20) ctx2.fillRect(gx, gratY, 10, 6);
 
   ctx2.beginPath();
   for (var i=0; i<=60; i++) {
-    var u = (i - 30) / 30;
-    var px = 230 + u * 150;
-    var py = specBaseY + bendPx * (u * u - 0.5);
+    var u = (i - 30) / 30, px = 230 + u * 150, py = specBaseY + bendPx * (u * u - 0.5);
     if (i === 0) ctx2.moveTo(px, py); else ctx2.lineTo(px, py);
   }
   for (var i=60; i>=0; i--) {
-    var u = (i - 30) / 30;
-    var px = 230 + u * 150;
-    var py = specBaseY + bendPx * (u * u - 0.5) + 14;
+    var u = (i - 30) / 30, px = 230 + u * 150, py = specBaseY + bendPx * (u * u - 0.5) + 14;
     ctx2.lineTo(px, py);
   }
   ctx2.closePath();
@@ -349,41 +415,17 @@ function updateCore2() {
 
   var hitFrac = [-0.55, 0.0, 0.55];
   for (var rIdx=0; rIdx<hitFrac.length; rIdx++) {
-    var u = hitFrac[rIdx];
-    var hx = 230 + u * 150;
-    var hy = specBaseY + bendPx * (u * u - 0.5);
-
-    ctx2.strokeStyle = "#f59e0b";
-    ctx2.lineWidth = 2.2;
-    ctx2.beginPath();
-    ctx2.moveTo(hx - 65, gratY + 6);
-    ctx2.lineTo(hx, hy);
-    ctx2.stroke();
-
+    var u = hitFrac[rIdx], hx = 230 + u * 150, hy = specBaseY + bendPx * (u * u - 0.5);
+    ctx2.strokeStyle = "#f59e0b"; ctx2.lineWidth = 2.2; ctx2.beginPath();
+    ctx2.moveTo(hx - 65, gratY + 6); ctx2.lineTo(hx, hy); ctx2.stroke();
     if (specType === "transparent") {
-      ctx2.save();
-      ctx2.setLineDash([4, 3]);
-      ctx2.strokeStyle = "#dc2626";
-      ctx2.lineWidth = 2;
-      ctx2.beginPath();
-      ctx2.moveTo(hx, hy + 14);
-      ctx2.lineTo(hx + 26, hy + 46);
-      ctx2.stroke();
-      ctx2.restore();
-
-      ctx2.strokeStyle = "#60a5fa";
-      ctx2.lineWidth = 1.6;
-      ctx2.beginPath();
-      ctx2.moveTo(hx, hy);
-      ctx2.lineTo(hx, gratY - 22);
-      ctx2.stroke();
+      ctx2.save(); ctx2.setLineDash([4, 3]); ctx2.strokeStyle = "#dc2626"; ctx2.lineWidth = 2;
+      ctx2.beginPath(); ctx2.moveTo(hx, hy + 14); ctx2.lineTo(hx + 26, hy + 46); ctx2.stroke(); ctx2.restore();
+      ctx2.strokeStyle = "#60a5fa"; ctx2.lineWidth = 1.6;
+      ctx2.beginPath(); ctx2.moveTo(hx, hy); ctx2.lineTo(hx, gratY - 22); ctx2.stroke();
     } else {
-      ctx2.strokeStyle = "#1d4ed8";
-      ctx2.lineWidth = 2.2;
-      ctx2.beginPath();
-      ctx2.moveTo(hx, hy);
-      ctx2.lineTo(hx, gratY - 22);
-      ctx2.stroke();
+      ctx2.strokeStyle = "#1d4ed8"; ctx2.lineWidth = 2.2;
+      ctx2.beginPath(); ctx2.moveTo(hx, hy); ctx2.lineTo(hx, gratY - 22); ctx2.stroke();
     }
   }
 
@@ -477,6 +519,12 @@ function loadImageGray(file, targetN){
       resolve(out); }; img.onerror=reject; img.src=e.target.result; }; r.onerror=reject; r.readAsDataURL(file);
   });
 }
+
+var drag3D = false, lastX3D = 0;
+var cv3D = document.getElementById("cv_c1_height");
+cv3D.addEventListener("mousedown", function(e) { drag3D = true; lastX3D = e.clientX; cv3D.style.cursor = "grabbing"; });
+window.addEventListener("mouseup", function() { drag3D = false; cv3D.style.cursor = "grab"; });
+window.addEventListener("mousemove", function(e) { if (!drag3D) return; c1Yaw += (e.clientX - lastX3D) * 0.015; lastX3D = e.clientX; updateCore1(); });
 
 ["c1_scenario","c1_target","c1_limit","c1_ramp","c1_dur","c1_phase","c1_tc","c1_ch3","c1_lift"].forEach(function(id){
   document.getElementById(id).addEventListener("input",updateCore1); document.getElementById(id).addEventListener("change",updateCore1);
