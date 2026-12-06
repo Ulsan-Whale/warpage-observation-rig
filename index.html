@@ -220,4 +220,208 @@ function drawLineChart(canvasId, xArr, seriesList) {
   for (var s=0; s<seriesList.length; s++) { var d=seriesList[s].data; for (var i=0; i<d.length; i++) { if(d[i]<ymin)ymin=d[i]; if(d[i]>ymax)ymax=d[i]; } }
   if (Math.abs(ymax-ymin)<1e-6) { ymin-=1; ymax+=1; }
   var yp=(ymax-ymin)*0.08; ymin-=yp; ymax+=yp;
-  ctx.strokeStyle="#e2e8f0"; ctx.lineWidth=1; ctx.font="
+  ctx.strokeStyle="#e2e8f0"; ctx.lineWidth=1; ctx.font="11px sans-serif"; ctx.fillStyle="#475569";
+  for (var g=0; g<=4; g++) { var yv=ymin+((ymax-ymin)*g)/4, py=padT+plotH-(plotH*g)/4; ctx.beginPath(); ctx.moveTo(padL,py); ctx.lineTo(padL+plotW,py); ctx.stroke(); ctx.fillText(yv.toFixed(1), 4, py+4); }
+  for (var g=0; g<=4; g++) { var xv=xmin+((xmax-xmin)*g)/4, px=padL+(plotW*g)/4; ctx.beginPath(); ctx.moveTo(px,padT); ctx.lineTo(px,padT+plotH); ctx.stroke(); ctx.fillText(xv.toFixed(1), px-10, H-12); }
+  ctx.strokeStyle="#64748b"; ctx.strokeRect(padL, padT, plotW, plotH);
+  for (var idx=0; idx<seriesList.length; idx++) {
+    var ser=seriesList[idx]; ctx.save(); ctx.strokeStyle=ser.color; ctx.lineWidth=2.2; ctx.setLineDash(ser.dash); ctx.beginPath();
+    for (var i=0; i<xArr.length; i++) { var px=padL+((xArr[i]-xmin)/(xmax-xmin||1))*plotW, py=padT+plotH-((ser.data[i]-ymin)/(ymax-ymin))*plotH; if(i===0)ctx.moveTo(px,py); else ctx.lineTo(px,py); }
+    ctx.stroke(); ctx.restore();
+    ctx.fillStyle=ser.color; ctx.fillRect(padL+8, padT+8+idx*15, 12, 3);
+    ctx.fillStyle="#0f172a"; ctx.fillText(ser.label, padL+24, padT+12+idx*15);
+  }
+}
+
+function drawHeatmap(canvasId, nx, ny, colorFn, drawSupports) {
+  var cv = document.getElementById(canvasId), ctx = cv.getContext("2d"), W = cv.width, H = cv.height;
+  ctx.clearRect(0, 0, W, H);
+  var pad=22, box=Math.min(W-pad*2, H-pad*2), ox=Math.floor((W-box)/2), oy=Math.floor((H-box)/2);
+  var img = ctx.createImageData(nx, ny);
+  for (var j=0; j<ny; j++) for (var i=0; i<nx; i++) {
+    var rgb=colorFn((ny-1-j)*nx+i), p=(j*nx+i)*4;
+    img.data[p]=rgb[0]; img.data[p+1]=rgb[1]; img.data[p+2]=rgb[2]; img.data[p+3]=255;
+  }
+  var off=document.createElement("canvas"); off.width=nx; off.height=ny; off.getContext("2d").putImageData(img,0,0);
+  ctx.drawImage(off, ox, oy, box, box); ctx.strokeStyle="#334155"; ctx.strokeRect(ox, oy, box, box);
+  if (drawSupports) {
+    ctx.save(); ctx.strokeStyle="#38bdf8"; ctx.lineWidth=2; ctx.setLineDash([5,4]);
+    var x1=ox+box*(3/30), x2=ox+box*(27/30);
+    ctx.beginPath(); ctx.moveTo(x1,oy); ctx.lineTo(x1,oy+box); ctx.moveTo(x2,oy); ctx.lineTo(x2,oy+box); ctx.stroke(); ctx.restore();
+  }
+}
+
+var c1LastCSV = "";
+function updateCore1() {
+  var scen=document.getElementById("c1_scenario").value, targetT=parseFloat(document.getElementById("c1_target").value), limitT=parseFloat(document.getElementById("c1_limit").value);
+  var ramp=parseFloat(document.getElementById("c1_ramp").value), dur=parseInt(document.getElementById("c1_dur").value,10), phaseStep=parseInt(document.getElementById("c1_phase").value,10);
+  var tcForce=parseFloat(document.getElementById("c1_tc").value), ch3Comp=document.getElementById("c1_ch3").checked, liftOff=document.getElementById("c1_lift").checked;
+  document.getElementById("c1_target_val").textContent=targetT+" °C"; document.getElementById("c1_limit_val").textContent=limitT+" °C";
+  document.getElementById("c1_ramp_val").textContent=ramp+" °C/min"; document.getElementById("c1_dur_val").textContent=dur+" min"; document.getElementById("c1_tc_val").textContent=tcForce.toFixed(1)+" mN";
+
+  var nPts=150, tArr=new Float64Array(nPts), refArr=new Float64Array(nPts), blkArr=new Float64Array(nPts), spcArr=new Float64Array(nPts);
+  var dtSec=(dur/(nPts-1))*60.0, gain=liftOff?(ch3Comp?0.90:0.82):0.966, offset=liftOff?(ch3Comp?10.0:2.0):5.0;
+  blkArr[0]=25.0; spcArr[0]=25.0; refArr[0]=25.0;
+  for (var i=1; i<nPts; i++) {
+    var tm=(dur*i)/(nPts-1), rT=Math.min(25.0+ramp*tm, targetT); tArr[i]=tm; refArr[i]=rT;
+    var cmd=Math.max(25.0, Math.min(limitT, ch3Comp ? rT+offset+0.65*(rT-spcArr[i-1]) : rT+offset));
+    blkArr[i]=blkArr[i-1]+(cmd-blkArr[i-1])*(1-Math.exp(-dtSec/140.0));
+    spcArr[i]=spcArr[i-1]+((25.0+gain*(blkArr[i]-25.0))-spcArr[i-1])*(1-Math.exp(-dtSec/(liftOff?115.0:75.0)));
+  }
+  var finalBlk=blkArr[nPts-1], finalSpc=spcArr[nPts-1], gN=75;
+  var X=new Float64Array(gN*gN), Y=new Float64Array(gN*gN), Zraw=new Float64Array(gN*gN);
+  var baseW=0.96114*(Math.max(0,finalSpc-25.0)/(145.8-25.0))*(liftOff?0.985:1.0);
+  var tx=0.002+0.0006*tcForce, ty=0.0015+0.0008*tcForce;
+  for (var j=0; j<gN; j++) { var y=-15.0+(30.0*j)/(gN-1); for (var i=0; i<gN; i++) { var x=-15.0+(30.0*i)/(gN-1), idx=j*gN+i; X[idx]=x; Y[idx]=y; Zraw[idx]=baseW*((x*x+y*y)/225.0-0.5)+tx*x+ty*y; } }
+  var pl=removePlane2D(X, Y, Zraw, gN, gN), Zcorr=pl.Zcorr, zmin=pl.zmin, zmax=pl.zmax, W=pl.W;
+
+  var edgeA=new Float64Array(gN), edgeB=new Float64Array(gN), minA=Infinity, maxA=-Infinity, minB=Infinity, maxB=-Infinity;
+  for (var k=0; k<gN; k++) { var va=Zraw[k]*1000.0, vb=Zraw[k*gN+(gN-1)]*1000.0; edgeA[k]=va; edgeB[k]=vb; if(va<minA)minA=va; if(va>maxA)maxA=va; if(vb<minB)minB=vb; if(vb>maxB)maxB=vb; }
+  var dhA=maxA-minA, dhB=maxB-minB;
+  document.getElementById("kpi_blk").textContent=finalBlk.toFixed(1)+" °C"; document.getElementById("kpi_spc").textContent=finalSpc.toFixed(1)+" °C";
+  document.getElementById("kpi_warp").textContent=W.toFixed(4)+" mm"; document.getElementById("kpi_edge").textContent=dhA.toFixed(0)+" / "+dhB.toFixed(0)+" μm";
+
+  drawLineChart("cv_c1_temp", tArr, [{data:refArr,color:"#475569",dash:[5,4],label:"목표"},{data:blkArr,color:"#dc2626",dash:[],label:"블록(CH1)"},{data:spcArr,color:"#2563eb",dash:[],label:"시편(CH3)"}]);
+  drawHeatmap("cv_c1_moire", gN, gN, function(idx){ var g=Math.round(255*(0.5+0.5*Math.cos((2*Math.PI/0.25)*Zraw[idx]+0.5*Math.PI*phaseStep))); return [g,g,g]; }, true);
+  var span=Math.max(1e-6, zmax-zmin);
+  drawHeatmap("cv_c1_height", gN, gN, function(idx){ return viridisColor((Zcorr[idx]-zmin)/span); }, false);
+  var xg=new Float64Array(gN); for (var k=0; k<gN; k++) xg[k]=-15.0+(30.0*k)/(gN-1);
+  drawLineChart("cv_c1_edge", xg, [{data:edgeA,color:"#0f172a",dash:[],label:"카메라 A(-Y)"},{data:edgeB,color:"#d97706",dash:[5,4],label:"카메라 B(+X)"}]);
+
+  var warnLimit=scen==="revc"?320:165, box=document.getElementById("c1_summary");
+  box.className=finalBlk>warnLimit?"status-box alert":"status-box ok";
+  box.textContent="블록: "+finalBlk.toFixed(2)+"°C | 시편: "+finalSpc.toFixed(2)+"°C | 순수 휨 W: "+W.toFixed(4)+" mm | 측면 편차: "+dhA.toFixed(1)+" / "+dhB.toFixed(1)+" μm";
+
+  var rows=["time_min,target_C,block_CH1_C,specimen_CH3_C,warpage_W_mm"];
+  for (var i=0; i<nPts; i++) rows.push(tArr[i].toFixed(3)+","+refArr[i].toFixed(2)+","+blkArr[i].toFixed(2)+","+spcArr[i].toFixed(2)+","+W.toFixed(5));
+  c1LastCSV=rows.join("\n");
+}
+
+function updateCore2() {
+  var part=document.getElementById("c2_part").value, specType=document.getElementById("c2_spec_type").value;
+  var gap=parseFloat(document.getElementById("c2_gap").value), warp=parseFloat(document.getElementById("c2_warp").value), phase=parseInt(document.getElementById("c2_phase").value,10);
+  document.getElementById("c2_gap_val").textContent=gap.toFixed(1)+" mm"; document.getElementById("c2_warp_val").textContent=warp.toFixed(2)+" mm";
+  document.getElementById("c2_info").textContent="선택 부품: "+part+" | 시편 모드: "+specType+" | 격자 간극: "+gap.toFixed(1)+" mm";
+
+  var cv1=document.getElementById("cv_c2_rig"), ctx1=cv1.getContext("2d"); ctx1.clearRect(0,0,cv1.width,cv1.height);
+  var mx=function(x){return 210+x*1.1;}, mz=function(z){return 268-z*1.0;};
+  ctx1.fillStyle="#334155"; ctx1.fillRect(mx(-160),mz(0),385,10);
+  ctx1.strokeStyle="#475569"; ctx1.strokeRect(mx(-100),mz(180),220,180);
+  ctx1.fillStyle="#d97706"; ctx1.fillRect(mx(-35),mz(32),77,10);
+  ctx1.fillStyle=part==="heater"?"#fde047":"#cbd5e1"; ctx1.fillRect(mx(-30),mz(52),66,20);
+  ctx1.strokeStyle="#0f172a"; ctx1.lineWidth=2.5; ctx1.beginPath();
+  for (var i=0;i<=40;i++){ var sx=-15+(30*i)/40, sz=55.3+warp*4.5*(Math.pow(sx/15,2)-0.5); if(i===0)ctx1.moveTo(mx(sx),mz(sz)); else ctx1.lineTo(mx(sx),mz(sz)); } ctx1.stroke();
+  var zg=55.6+gap*2.4; ctx1.beginPath(); ctx1.moveTo(mx(-26),mz(zg)); ctx1.lineTo(mx(26),mz(zg)); ctx1.stroke();
+  ctx1.fillStyle="#1d4ed8"; ctx1.fillRect(mx(-16),mz(235),35,38); ctx1.fillStyle="#0f766e"; ctx1.fillRect(mx(112),mz(67),50,22);
+
+  var cv2=document.getElementById("cv_c2_ray"), ctx2=cv2.getContext("2d"); ctx2.clearRect(0,0,cv2.width,cv2.height);
+  ctx2.font="12px sans-serif"; ctx2.fillStyle="#0f172a";
+  ctx2.fillText("시편 유형: "+specType+" (휨 "+warp.toFixed(2)+" mm)", 20, 26);
+  ctx2.fillText(specType==="transparent" ? "무처리 투명 시편: 투과·이중반사로 상부 모아레 명암비 저하" : "불투명/백색 코팅 시편: 상면 산란으로 고대비 무늬 형성", 20, 265);
+
+  var cv3=document.getElementById("cv_c2_fringe"), ctx3=cv3.getContext("2d"); ctx3.clearRect(0,0,cv3.width,cv3.height);
+  var modes=[{name:"기준 Si/Cu",c:0.92,o:0.5,g:0,ox:40},{name:"무처리 투명",c:0.2,o:0.68,g:0.09,ox:355},{name:"투명+백색코팅",c:0.86,o:0.52,g:0,ox:670}], sN=80;
+  for (var mIdx=0;mIdx<modes.length;mIdx++){
+    var m=modes[mIdx], off=document.createElement("canvas"); off.width=sN; off.height=sN; var octx=off.getContext("2d"), im=octx.createImageData(sN,sN);
+    for (var j=0;j<sN;j++){ var y=-15+(30*j)/(sN-1); for (var i=0;i<sN;i++){ var x=-15+(30*i)/(sN-1), z=warp*((x*x+y*y)/225.0-0.5);
+      var ph=(2*Math.PI/0.25)*z+0.5*Math.PI*phase, ph2=(2*Math.PI/0.25)*(z-0.6)+0.5*Math.PI*phase;
+      var val=Math.max(0,Math.min(1,m.o+0.5*m.c*Math.cos(ph)+m.g*Math.cos(ph2))), gv=Math.round(255*val), p=(j*sN+i)*4;
+      im.data[p]=gv; im.data[p+1]=gv; im.data[p+2]=gv; im.data[p+3]=255; }}
+    octx.putImageData(im,0,0); ctx3.drawImage(off,m.ox,28,165,165); ctx3.strokeRect(m.ox,28,165,165); ctx3.fillStyle="#0f172a"; ctx3.fillText(m.name,m.ox,18);
+  }
+}
+
+function updateExtension() {
+  var rev=document.getElementById("ex_rev").value, blk=parseFloat(document.getElementById("ex_blk").value), acc=parseFloat(document.getElementById("ex_acc").value);
+  var gap=parseFloat(document.getElementById("ex_gap").value), tc=parseFloat(document.getElementById("ex_tc").value), equip=document.getElementById("ex_equip").value;
+  var estop=document.getElementById("ex_estop").checked, door=document.getElementById("ex_door").checked, fault=document.getElementById("ex_fault").checked;
+  document.getElementById("ex_blk_val").textContent=blk+" °C"; document.getElementById("ex_acc_val").textContent=acc+" °C";
+  document.getElementById("ex_gap_val").textContent=gap.toFixed(1)+" mm"; document.getElementById("ex_tc_val").textContent=tc.toFixed(1)+" mN";
+
+  var trip=rev==="Rev.C"?320:175, heaterOn=!(estop||(door&&blk>45)||(blk>trip)||fault), doorLocked=(blk>45||acc>45||fault||estop);
+  var nT=80, tMin=new Float64Array(nT), cBlk=new Float64Array(nT), cThr=new Float64Array(nT);
+  for (var i=0;i<nT;i++){ var m=(20*i)/(nT-1); tMin[i]=m; cThr[i]=45.0; cBlk[i]=heaterOn?(25+(blk-25)*(1-Math.exp(-(m*60)/180))):(25+(blk-25)*Math.exp(-(m*60)/260)); }
+  drawLineChart("cv_ex_cool", tMin, [{data:cBlk,color:"#dc2626",dash:[],label:"블록"},{data:cThr,color:"#059669",dash:[5,4],label:"45°C 기준"}]);
+
+  var cvS=document.getElementById("cv_ex_spec"), ctxS=cvS.getContext("2d"); ctxS.clearRect(0,0,cvS.width,cvS.height);
+  var bars=[{l:"본 관찰 장비",s:150,e:300},{l:"리플로우",s:245,e:260},{l:"TCB 본딩",s:300,e:350},{l:"상용 모아레",s:250,e:300}];
+  ctxS.font="11px sans-serif";
+  for (var i=0;i<bars.length;i++){ var y=26+i*52; ctxS.fillStyle="#0f172a"; ctxS.fillText(bars[i].l,12,y+14); ctxS.fillStyle="#0f766e"; ctxS.fillRect(120,y,(bars[i].s/380)*280,13); ctxS.fillStyle="#f59e0b"; ctxS.fillRect(120,y+16,(bars[i].e/380)*280,13); }
+
+  var box=document.getElementById("ex_status");
+  box.className=heaterOn&&gap>=1.5&&tc<=1.0?"status-box ok":"status-box alert";
+  box.textContent="히터: "+(heaterOn?"허용":"차단")+" | 도어 잠금: "+(doorLocked?"LOCKED":"UNLOCKED")+" | 간극: "+gap.toFixed(1)+" mm | 접촉력: "+tc.toFixed(1)+" mN | 연계: "+equip;
+}
+
+var wmCSVText="";
+function analyzeMoire4Images(I0,I1,I2,I3,nx,ny,pitch,sizeL){
+  var wr=new Float64Array(nx*ny), uw=new Float64Array(nx*ny);
+  for (var i=0;i<nx*ny;i++) wr[i]=Math.atan2(I3[i]-I1[i],I0[i]-I2[i]);
+  var cx=Math.floor(nx/2), cy=Math.floor(ny/2); uw[cy*nx+cx]=wr[cy*nx+cx];
+  function wd(d){ while(d>Math.PI)d-=2*Math.PI; while(d<-Math.PI)d+=2*Math.PI; return d; }
+  for (var i=cx+1;i<nx;i++){ var idx=cy*nx+i, p=cy*nx+(i-1); uw[idx]=uw[p]+wd(wr[idx]-wr[p]); }
+  for (var i=cx-1;i>=0;i--){ var idx=cy*nx+i, p=cy*nx+(i+1); uw[idx]=uw[p]+wd(wr[idx]-wr[p]); }
+  for (var i=0;i<nx;i++){
+    for (var j=cy+1;j<ny;j++){ var idx=j*nx+i, p=(j-1)*nx+i; uw[idx]=uw[p]+wd(wr[idx]-wr[p]); }
+    for (var j=cy-1;j>=0;j--){ var idx=j*nx+i, p=(j+1)*nx+i; uw[idx]=uw[p]+wd(wr[idx]-wr[p]); }
+  }
+  var X=new Float64Array(nx*ny), Y=new Float64Array(nx*ny), Zr=new Float64Array(nx*ny);
+  for (var j=0;j<ny;j++){ var y=-sizeL/2+(sizeL*j)/(ny-1); for (var i=0;i<nx;i++){ var x=-sizeL/2+(sizeL*i)/(nx-1), idx=j*nx+i; X[idx]=x; Y[idx]=y; Zr[idx]=(pitch/(2*Math.PI))*uw[idx]; } }
+  var res=removePlane2D(X,Y,Zr,nx,ny), Zc=res.Zcorr, zmin=res.zmin, zmax=res.zmax, W=res.W, span=Math.max(1e-6,zmax-zmin);
+  drawHeatmap("cv_wm_raw",nx,ny,function(idx){var g=Math.round(Math.max(0,Math.min(255,I0[idx])));return [g,g,g];},false);
+  drawHeatmap("cv_wm_map",nx,ny,function(idx){return viridisColor((Zc[idx]-zmin)/span);},false);
+  var xl=new Float64Array(nx), zl=new Float64Array(nx);
+  for (var i=0;i<nx;i++){ xl[i]=-sizeL/2+(sizeL*i)/(nx-1); zl[i]=Zc[cy*nx+i]*1000.0; }
+  drawLineChart("cv_wm_prof",xl,[{data:zl,color:"#1d4ed8",dash:[],label:"중앙 단면 (μm)"}]);
+  var err=((W-0.96114)/0.96114)*100.0;
+  document.getElementById("wm_kpi_w").textContent=W.toFixed(5)+" mm"; document.getElementById("wm_kpi_err").textContent=(err>=0?"+":"")+err.toFixed(3)+" %"; document.getElementById("wm_kpi_sens").textContent=pitch.toFixed(3)+" mm";
+  var rows=["x_mm,y_mm,height_corrected_mm"]; for (var i=0;i<nx*ny;i++) rows.push(X[i].toFixed(3)+","+Y[i].toFixed(3)+","+Zc[i].toFixed(6));
+  wmCSVText=rows.join("\n"); return W;
+}
+
+function runSyntheticMoire(){
+  var pitch=parseFloat(document.getElementById("wm_pitch").value)||0.25, sizeL=parseFloat(document.getElementById("wm_size").value)||30.0, nx=80, ny=80;
+  var I0=new Float64Array(nx*ny), I1=new Float64Array(nx*ny), I2=new Float64Array(nx*ny), I3=new Float64Array(nx*ny);
+  for (var j=0;j<ny;j++){ var y=-sizeL/2+(sizeL*j)/(ny-1); for (var i=0;i<nx;i++){ var x=-sizeL/2+(sizeL*i)/(nx-1), idx=j*nx+i;
+    var z=0.96114*((x*x+y*y)/Math.pow(sizeL/2,2)-0.5)+0.004*x-0.003*y, ph=(2*Math.PI/pitch)*z;
+    I0[idx]=127.5+110*Math.cos(ph); I1[idx]=127.5+110*Math.cos(ph+0.5*Math.PI); I2[idx]=127.5+110*Math.cos(ph+Math.PI); I3[idx]=127.5+110*Math.cos(ph+1.5*Math.PI); }}
+  var W=analyzeMoire4Images(I0,I1,I2,I3,nx,ny,pitch,sizeL), box=document.getElementById("wm_status");
+  box.className="status-box ok"; box.textContent="합성 검증 완료: 복원 W = "+W.toFixed(5)+" mm";
+}
+
+function loadImageGray(file, targetN){
+  return new Promise(function(resolve,reject){
+    var r=new FileReader(); r.onload=function(e){ var img=new Image(); img.onload=function(){
+      var cv=document.createElement("canvas"); cv.width=targetN; cv.height=targetN; var ctx=cv.getContext("2d"); ctx.drawImage(img,0,0,targetN,targetN);
+      var d=ctx.getImageData(0,0,targetN,targetN).data, out=new Float64Array(targetN*targetN);
+      for (var i=0;i<targetN*targetN;i++) out[i]=0.299*d[i*4]+0.587*d[i*4+1]+0.114*d[i*4+2];
+      resolve(out); }; img.onerror=reject; img.src=e.target.result; }; r.onerror=reject; r.readAsDataURL(file);
+  });
+}
+
+["c1_scenario","c1_target","c1_limit","c1_ramp","c1_dur","c1_phase","c1_tc","c1_ch3","c1_lift"].forEach(function(id){
+  document.getElementById(id).addEventListener("input",updateCore1); document.getElementById(id).addEventListener("change",updateCore1);
+});
+document.getElementById("c1_csv_btn").addEventListener("click",function(){ downloadCSV("core1_summary.csv",c1LastCSV); });
+["c2_part","c2_spec_type","c2_gap","c2_warp","c2_phase"].forEach(function(id){
+  document.getElementById(id).addEventListener("input",updateCore2); document.getElementById(id).addEventListener("change",updateCore2);
+});
+["ex_rev","ex_blk","ex_acc","ex_gap","ex_tc","ex_equip","ex_estop","ex_door","ex_fault"].forEach(function(id){
+  document.getElementById(id).addEventListener("input",updateExtension); document.getElementById(id).addEventListener("change",updateExtension);
+});
+document.getElementById("wm_synth_btn").addEventListener("click",runSyntheticMoire);
+document.getElementById("wm_run_btn").addEventListener("click",function(){
+  var f0=document.getElementById("wm_f0").files[0], f1=document.getElementById("wm_f1").files[0], f2=document.getElementById("wm_f2").files[0], f3=document.getElementById("wm_f3").files[0], box=document.getElementById("wm_status");
+  if(!f0||!f1||!f2||!f3){ box.className="status-box alert"; box.textContent="PNG 4장을 모두 선택해 주세요."; return; }
+  var pitch=parseFloat(document.getElementById("wm_pitch").value)||0.25, sizeL=parseFloat(document.getElementById("wm_size").value)||30.0, nx=80;
+  Promise.all([loadImageGray(f0,nx),loadImageGray(f1,nx),loadImageGray(f2,nx),loadImageGray(f3,nx)]).then(function(imgs){
+    var W=analyzeMoire4Images(imgs[0],imgs[1],imgs[2],imgs[3],nx,nx,pitch,sizeL);
+    box.className="status-box ok"; box.textContent="업로드 분석 완료: 복원 W = "+W.toFixed(5)+" mm";
+  });
+});
+document.getElementById("wm_csv_btn").addEventListener("click",function(){ if(!wmCSVText)runSyntheticMoire(); downloadCSV("moire_height_map.csv",wmCSVText); });
+
+updateCore1(); updateCore2(); updateExtension(); runSyntheticMoire();
+</script>
+</body>
+</html>
