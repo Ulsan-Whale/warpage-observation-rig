@@ -83,7 +83,7 @@
         <div class="charts-grid">
           <div class="chart-box"><div class="chart-title">1. 2루프 온도 응답</div><canvas id="cv_c1_temp" width="460" height="250"></canvas></div>
           <div class="chart-box"><div class="chart-title">2. 섀도 모아레 무늬 (p=0.25 mm)</div><canvas id="cv_c1_moire" width="460" height="250"></canvas></div>
-          <div class="chart-box"><div class="chart-title">3. 평면 제거 후 3D 휨 곡면 (드래그 회전)</div><canvas id="cv_c1_height" width="460" height="250" style="cursor:grab;"></canvas></div>
+          <div class="chart-box"><div class="chart-title">3. 평면 제거 후 3D 휨 곡면 (고정 스케일 · 드래그 회전)</div><canvas id="cv_c1_height" width="460" height="250" style="cursor:grab;"></canvas></div>
           <div class="chart-box"><div class="chart-title">4. 측면 카메라 A·B 프로파일 (원시 vs 기준선 보정 δh)</div><canvas id="cv_c1_edge" width="460" height="250"></canvas></div>
         </div>
       </div>
@@ -265,14 +265,16 @@ function draw3DSurface(canvasId, X, Y, Z, nx, ny, zmin, zmax, Wval) {
   var b0 = proj(-15, -15, 0), b1 = proj(15, -15, 0), b2 = proj(15, 15, 0), b3 = proj(-15, 15, 0);
   ctx.beginPath(); ctx.moveTo(b0.sx, b0.sy); ctx.lineTo(b1.sx, b1.sy); ctx.lineTo(b2.sx, b2.sy); ctx.lineTo(b3.sx, b3.sy); ctx.closePath(); ctx.stroke(); ctx.setLineDash([]);
 
-  var quads = [], span = Math.max(1e-6, zmax - zmin);
+  // Fixed color scale [-0.50 mm, +0.50 mm] so low-temp states render in blue tones
+  var scaleMin = -0.50, scaleMax = 0.50, span = scaleMax - scaleMin;
+  var quads = [];
   for (var j = 0; j < mY; j++) {
     for (var i = 0; i < mX; i++) {
       var i0 = i * step, i1 = (i + 1) * step, j0 = j * step, j1 = (j + 1) * step;
       var k00 = j0 * nx + i0, k10 = j0 * nx + i1, k11 = j1 * nx + i1, k01 = j1 * nx + i0;
       var p00 = proj(X[k00], Y[k00], Z[k00]), p10 = proj(X[k10], Y[k10], Z[k10]), p11 = proj(X[k11], Y[k11], Z[k11]), p01 = proj(X[k01], Y[k01], Z[k01]);
       var zAvg = 0.25 * (Z[k00] + Z[k10] + Z[k11] + Z[k01]);
-      quads.push({ pts: [p00, p10, p11, p01], depth: 0.25 * (p00.depth + p10.depth + p11.depth + p01.depth), t: (zAvg - zmin) / span });
+      quads.push({ pts: [p00, p10, p11, p01], depth: 0.25 * (p00.depth + p10.depth + p11.depth + p01.depth), t: (zAvg - scaleMin) / span });
     }
   }
   quads.sort(function(a, b) { return a.depth - b.depth; });
@@ -288,9 +290,9 @@ function draw3DSurface(canvasId, X, Y, Z, nx, ny, zmin, zmax, Wval) {
   }
   ctx.strokeStyle = "#475569"; ctx.strokeRect(W - 48, 36, 10, 120);
   ctx.fillStyle = "#0f172a"; ctx.font = "10px sans-serif";
-  ctx.fillText("+" + (zmax * 1000).toFixed(0) + "μm", W - 56, 30);
-  ctx.fillText((zmin * 1000).toFixed(0) + "μm", W - 56, 170);
-  ctx.fillText("순수 휨 W = " + Wval.toFixed(4) + " mm (드래그 회전)", 12, 18);
+  ctx.fillText("+500μm", W - 56, 30);
+  ctx.fillText("-500μm", W - 56, 170);
+  ctx.fillText("순수 휨 W = " + Wval.toFixed(4) + " mm (고정 ±0.5mm · 드래그 회전)", 12, 18);
 }
 
 var c1LastCSV = "";
@@ -316,13 +318,11 @@ function updateCore1() {
   }
   var finalBlk=blkArr[nPts-1], finalSpc=spcArr[nPts-1], gN=73;
   var X=new Float64Array(gN*gN), Y=new Float64Array(gN*gN), Zraw=new Float64Array(gN*gN);
-  // [Fix 1] Normalized so corner-to-center max-min equals target baseW on square specimen
   var baseW=calcWarpageFromTemp(finalSpc, liftOff);
   var tx=0.002+0.0006*tcForce, ty=0.0015+0.0008*tcForce;
   for (var j=0; j<gN; j++) { var y=-15.0+(30.0*j)/(gN-1); for (var i=0; i<gN; i++) { var x=-15.0+(30.0*i)/(gN-1), idx=j*gN+i; X[idx]=x; Y[idx]=y; Zraw[idx]=baseW*((x*x+y*y)/450.0-0.5)+tx*x+ty*y; } }
   var pl=removePlane2D(X, Y, Zraw, gN, gN), Zcorr=pl.Zcorr, zmin=pl.zmin, zmax=pl.zmax, W=pl.W;
 
-  // [Fix 4] Compute both raw range and baseline-corrected center sag (dh_A, dh_B)
   var edgeA=new Float64Array(gN), edgeB=new Float64Array(gN), minA=Infinity, maxA=-Infinity, minB=Infinity, maxB=-Infinity;
   for (var k=0; k<gN; k++) { var va=Zraw[k]*1000.0, vb=Zraw[k*gN+(gN-1)]*1000.0; edgeA[k]=va; edgeB[k]=vb; if(va<minA)minA=va; if(va>maxA)maxA=va; if(vb<minB)minB=vb; if(vb>maxB)maxB=vb; }
   var mid = Math.floor(gN / 2);
@@ -343,7 +343,6 @@ function updateCore1() {
   box.className=finalBlk>warnLimit?"status-box alert":"status-box ok";
   box.textContent="블록: "+finalBlk.toFixed(2)+"°C | 시편: "+finalSpc.toFixed(2)+"°C | 순수 휨 W: "+W.toFixed(4)+" mm\n측면 기준선 보정 δh: "+dhA.toFixed(1)+" / "+dhB.toFixed(1)+" μm (원시 높이 범위: "+rawA.toFixed(1)+" / "+rawB.toFixed(1)+" μm)";
 
-  // [Fix 3] Store time-varying W(t) for each row in CSV
   var rows=["time_min,target_C,block_CH1_C,specimen_CH3_C,warpage_W_t_mm"];
   for (var i=0; i<nPts; i++) {
     var wt = calcWarpageFromTemp(spcArr[i], liftOff);
@@ -418,7 +417,6 @@ function updateExtension() {
   document.getElementById("ex_blk_val").textContent=blk+" °C"; document.getElementById("ex_acc_val").textContent=acc+" °C";
   document.getElementById("ex_gap_val").textContent=gap.toFixed(1)+" mm"; document.getElementById("ex_tc_val").textContent=tc.toFixed(1)+" mN";
 
-  // [Fix 2] Sync Rev.D trip threshold with linked hardware profile (Rev.B: 175°C, Rev.C: 320°C)
   var trip = (rev === "Rev.C" || rev === "Rev.D_C") ? 320 : 175;
   var heaterOn=!(estop||(door&&blk>45)||(blk>trip)||fault), doorLocked=(blk>45||acc>45||fault||estop);
   var nT=80, tMin=new Float64Array(nT), cBlk=new Float64Array(nT), cThr=new Float64Array(nT);
@@ -476,7 +474,6 @@ function runSyntheticMoire(){
   var I0=new Float64Array(nx*ny), I1=new Float64Array(nx*ny), I2=new Float64Array(nx*ny), I3=new Float64Array(nx*ny);
   var half2 = 2.0 * Math.pow(sizeL / 2.0, 2);
   for (var j=0;j<ny;j++){ var y=-sizeL/2+(sizeL*j)/(ny-1); for (var i=0;i<nx;i++){ var x=-sizeL/2+(sizeL*i)/(nx-1), idx=j*nx+i;
-    // [Fix 1] Corner-to-center max-min normalized to targetRefW (0.96114 mm)
     var z=targetRefW*((x*x+y*y)/half2-0.5)+0.004*x-0.003*y, ph=(2*Math.PI/pitch)*z;
     I0[idx]=127.5+110*Math.cos(ph); I1[idx]=127.5+110*Math.cos(ph+0.5*Math.PI); I2[idx]=127.5+110*Math.cos(ph+Math.PI); I3[idx]=127.5+110*Math.cos(ph+1.5*Math.PI); }}
   var W=analyzeMoire4Images(I0,I1,I2,I3,nx,ny,pitch,sizeL,targetRefW), box=document.getElementById("wm_status");
