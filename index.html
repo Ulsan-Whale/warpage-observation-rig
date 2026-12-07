@@ -39,7 +39,7 @@
   @media (max-width:780px) { .kpi-row { grid-template-columns:repeat(2,1fr); } }
   .kpi { background:#f8fafc; border:1px solid #cbd5e1; border-radius:6px; padding:10px; }
   .kpi .k-label { font-size:0.76rem; color:var(--muted); }
-  .kpi .k-val { font-size:1.02rem; font-weight:700; color:var(--primary-dark); margin-top:2px; }
+  .kpi .k-val { font-size:0.98rem; font-weight:700; color:var(--primary-dark); margin-top:2px; }
 </style>
 </head>
 <body>
@@ -69,7 +69,7 @@
         <div class="control-group"><label>열전대 접촉력 <span id="c1_tc_val">0.5 mN</span></label><input type="range" id="c1_tc" min="0" max="15" step="0.5" value="0.5" /></div>
         <div class="check-row"><input type="checkbox" id="c1_ch3" checked /><label for="c1_ch3">CH3 시편 피드백 보상</label></div>
         <div class="check-row"><input type="checkbox" id="c1_lift" checked /><label for="c1_lift">지지대 들뜸(Lift-off) 반영</label></div>
-        <button class="btn secondary" id="c1_csv_btn">CSV 다운로드</button>
+        <button class="btn secondary" id="c1_csv_btn">시계열 CSV 다운로드</button>
         <div id="c1_summary" class="status-box"></div>
       </div>
       <div class="card">
@@ -78,13 +78,13 @@
           <div class="kpi"><div class="k-label">최종 블록 온도</div><div class="k-val" id="kpi_blk">-</div></div>
           <div class="kpi"><div class="k-label">최종 시편 온도</div><div class="k-val" id="kpi_spc">-</div></div>
           <div class="kpi"><div class="k-label">평면 보정 순수 휨 (W)</div><div class="k-val" id="kpi_warp">-</div></div>
-          <div class="kpi"><div class="k-label">측면 편차 (A / B)</div><div class="k-val" id="kpi_edge">-</div></div>
+          <div class="kpi"><div class="k-label">기준선 보정 δh (A / B)</div><div class="k-val" id="kpi_edge">-</div></div>
         </div>
         <div class="charts-grid">
           <div class="chart-box"><div class="chart-title">1. 2루프 온도 응답</div><canvas id="cv_c1_temp" width="460" height="250"></canvas></div>
           <div class="chart-box"><div class="chart-title">2. 섀도 모아레 무늬 (p=0.25 mm)</div><canvas id="cv_c1_moire" width="460" height="250"></canvas></div>
           <div class="chart-box"><div class="chart-title">3. 평면 제거 후 3D 휨 곡면 (드래그 회전)</div><canvas id="cv_c1_height" width="460" height="250" style="cursor:grab;"></canvas></div>
-          <div class="chart-box"><div class="chart-title">4. 측면 카메라 A·B 프로파일</div><canvas id="cv_c1_edge" width="460" height="250"></canvas></div>
+          <div class="chart-box"><div class="chart-title">4. 측면 카메라 A·B 프로파일 (원시 vs 기준선 보정 δh)</div><canvas id="cv_c1_edge" width="460" height="250"></canvas></div>
         </div>
       </div>
     </div>
@@ -116,7 +116,7 @@
     <div class="grid-2">
       <div class="card">
         <h2>안전 인터록 &amp; Rev.D 연계</h2>
-        <div class="control-group"><label>버전 모드</label><select id="ex_rev"><option value="Rev.B">Rev.B (차단 175°C)</option><option value="Rev.C">Rev.C (차단 320°C)</option><option value="Rev.D" selected>Rev.D 통합</option></select></div>
+        <div class="control-group"><label>버전 모드 (하드웨어 차단 기준 연동)</label><select id="ex_rev"><option value="Rev.B">Rev.B 표준 (차단 175°C)</option><option value="Rev.C">Rev.C 고온 (차단 320°C)</option><option value="Rev.D_B">Rev.D SW (Rev.B HW 연동 · 차단 175°C)</option><option value="Rev.D_C" selected>Rev.D SW (Rev.C HW 연동 · 차단 320°C)</option></select></div>
         <div class="control-group"><label>블록 온도 <span id="ex_blk_val">155 °C</span></label><input type="range" id="ex_blk" min="25" max="340" step="5" value="155" /></div>
         <div class="control-group"><label>접근면 온도 <span id="ex_acc_val">42 °C</span></label><input type="range" id="ex_acc" min="25" max="120" step="1" value="42" /></div>
         <div class="control-group"><label>격자 간극 <span id="ex_gap_val">3.0 mm</span></label><input type="range" id="ex_gap" min="0.5" max="5.0" step="0.1" value="3.0" /></div>
@@ -149,7 +149,7 @@
         <div class="control-group"><label>Step 1 (90°)</label><input type="file" id="wm_f1" accept="image/*" /></div>
         <div class="control-group"><label>Step 2 (180°)</label><input type="file" id="wm_f2" accept="image/*" /></div>
         <div class="control-group"><label>Step 3 (270°)</label><input type="file" id="wm_f3" accept="image/*" /></div>
-        <button class="btn" id="wm_synth_btn">합성 예제 실행 (0.96114 mm)</button>
+        <button class="btn" id="wm_synth_btn">합성 예제 실행 (목표 W = 0.96114 mm)</button>
         <button class="btn secondary" id="wm_run_btn">PNG 4장 분석</button>
         <button class="btn" id="wm_csv_btn" style="background:#334155;">CSV 저장</button>
         <div id="wm_status" class="status-box"></div>
@@ -158,9 +158,9 @@
         <h2>복원 결과</h2>
         <div class="kpi-row">
           <div class="kpi"><div class="k-label">복원 휨 (W)</div><div class="k-val" id="wm_kpi_w">-</div></div>
-          <div class="kpi"><div class="k-label">기준값</div><div class="k-val">0.96114 mm</div></div>
-          <div class="kpi"><div class="k-label">오차율</div><div class="k-val" id="wm_kpi_err">-</div></div>
-          <div class="kpi"><div class="k-label">감도</div><div class="k-val" id="wm_kpi_sens">0.250 mm</div></div>
+          <div class="kpi"><div class="k-label">입력 기준값</div><div class="k-val" id="wm_kpi_ref">0.96114 mm</div></div>
+          <div class="kpi"><div class="k-label">상대 오차율</div><div class="k-val" id="wm_kpi_err">-</div></div>
+          <div class="kpi"><div class="k-label">감도 (p)</div><div class="k-val" id="wm_kpi_sens">0.250 mm</div></div>
         </div>
         <div class="charts-grid">
           <div class="chart-box"><div class="chart-title">1. Step 0 모아레 무늬</div><canvas id="cv_wm_raw" width="460" height="240"></canvas></div>
@@ -255,76 +255,49 @@ var c1Yaw = 0.62;
 function draw3DSurface(canvasId, X, Y, Z, nx, ny, zmin, zmax, Wval) {
   var cv = document.getElementById(canvasId), ctx = cv.getContext("2d"), W = cv.width, H = cv.height;
   ctx.clearRect(0, 0, W, H);
-  var step = 3;
-  var mX = Math.floor((nx - 1) / step), mY = Math.floor((ny - 1) / step);
-  var ca = Math.cos(c1Yaw), sa = Math.sin(c1Yaw), tilt = 0.52;
-  var zScale = 52.0;
+  var step = 3, mX = Math.floor((nx - 1) / step), mY = Math.floor((ny - 1) / step);
+  var ca = Math.cos(c1Yaw), sa = Math.sin(c1Yaw), tilt = 0.52, zScale = 75.0;
   function proj(x, y, z) {
-    var rx = x * ca - y * sa;
-    var ry = x * sa + y * ca;
-    return {
-      sx: W * 0.48 + rx * 7.8,
-      sy: H * 0.58 + ry * 7.8 * tilt - z * zScale,
-      depth: ry
-    };
+    var rx = x * ca - y * sa, ry = x * sa + y * ca;
+    return { sx: W * 0.48 + rx * 7.8, sy: H * 0.58 + ry * 7.8 * tilt - z * zScale, depth: ry };
   }
-
-  // Base reference grid (z = 0 plane)
   ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
   var b0 = proj(-15, -15, 0), b1 = proj(15, -15, 0), b2 = proj(15, 15, 0), b3 = proj(-15, 15, 0);
-  ctx.beginPath();
-  ctx.moveTo(b0.sx, b0.sy); ctx.lineTo(b1.sx, b1.sy); ctx.lineTo(b2.sx, b2.sy); ctx.lineTo(b3.sx, b3.sy); ctx.closePath();
-  ctx.stroke(); ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(b0.sx, b0.sy); ctx.lineTo(b1.sx, b1.sy); ctx.lineTo(b2.sx, b2.sy); ctx.lineTo(b3.sx, b3.sy); ctx.closePath(); ctx.stroke(); ctx.setLineDash([]);
 
-  var quads = [];
-  var span = Math.max(1e-6, zmax - zmin);
+  var quads = [], span = Math.max(1e-6, zmax - zmin);
   for (var j = 0; j < mY; j++) {
     for (var i = 0; i < mX; i++) {
       var i0 = i * step, i1 = (i + 1) * step, j0 = j * step, j1 = (j + 1) * step;
       var k00 = j0 * nx + i0, k10 = j0 * nx + i1, k11 = j1 * nx + i1, k01 = j1 * nx + i0;
-      var p00 = proj(X[k00], Y[k00], Z[k00]);
-      var p10 = proj(X[k10], Y[k10], Z[k10]);
-      var p11 = proj(X[k11], Y[k11], Z[k11]);
-      var p01 = proj(X[k01], Y[k01], Z[k01]);
+      var p00 = proj(X[k00], Y[k00], Z[k00]), p10 = proj(X[k10], Y[k10], Z[k10]), p11 = proj(X[k11], Y[k11], Z[k11]), p01 = proj(X[k01], Y[k01], Z[k01]);
       var zAvg = 0.25 * (Z[k00] + Z[k10] + Z[k11] + Z[k01]);
-      quads.push({
-        pts: [p00, p10, p11, p01],
-        depth: 0.25 * (p00.depth + p10.depth + p11.depth + p01.depth),
-        t: (zAvg - zmin) / span
-      });
+      quads.push({ pts: [p00, p10, p11, p01], depth: 0.25 * (p00.depth + p10.depth + p11.depth + p01.depth), t: (zAvg - zmin) / span });
     }
   }
   quads.sort(function(a, b) { return a.depth - b.depth; });
-
   for (var q = 0; q < quads.length; q++) {
     var item = quads[q], rgb = viridisColor(item.t);
     ctx.fillStyle = "rgb(" + rgb[0] + "," + rgb[1] + "," + rgb[2] + ")";
-    ctx.strokeStyle = "rgba(15,23,42,0.22)";
-    ctx.lineWidth = 0.6;
-    ctx.beginPath();
-    ctx.moveTo(item.pts[0].sx, item.pts[0].sy);
-    ctx.lineTo(item.pts[1].sx, item.pts[1].sy);
-    ctx.lineTo(item.pts[2].sx, item.pts[2].sy);
-    ctx.lineTo(item.pts[3].sx, item.pts[3].sy);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
+    ctx.strokeStyle = "rgba(15,23,42,0.22)"; ctx.lineWidth = 0.6;
+    ctx.beginPath(); ctx.moveTo(item.pts[0].sx, item.pts[0].sy); ctx.lineTo(item.pts[1].sx, item.pts[1].sy); ctx.lineTo(item.pts[2].sx, item.pts[2].sy); ctx.lineTo(item.pts[3].sx, item.pts[3].sy); ctx.closePath(); ctx.fill(); ctx.stroke();
   }
-
-  // Colorbar & labels
   for (var y = 0; y < 120; y++) {
     var rgb = viridisColor(1 - y / 119);
-    ctx.fillStyle = "rgb(" + rgb[0] + "," + rgb[1] + "," + rgb[2] + ")";
-    ctx.fillRect(W - 48, 36 + y, 10, 1.5);
+    ctx.fillStyle = "rgb(" + rgb[0] + "," + rgb[1] + "," + rgb[2] + ")"; ctx.fillRect(W - 48, 36 + y, 10, 1.5);
   }
   ctx.strokeStyle = "#475569"; ctx.strokeRect(W - 48, 36, 10, 120);
   ctx.fillStyle = "#0f172a"; ctx.font = "10px sans-serif";
   ctx.fillText("+" + (zmax * 1000).toFixed(0) + "μm", W - 56, 30);
   ctx.fillText((zmin * 1000).toFixed(0) + "μm", W - 56, 170);
-  ctx.fillText("순수 휨 W = " + Wval.toFixed(4) + " mm (마우스 좌우 드래그 회전)", 12, 18);
+  ctx.fillText("순수 휨 W = " + Wval.toFixed(4) + " mm (드래그 회전)", 12, 18);
 }
 
 var c1LastCSV = "";
+function calcWarpageFromTemp(spcTemp, liftOff) {
+  return 0.96114 * (Math.max(0, spcTemp - 25.0) / (145.8 - 25.0)) * (liftOff ? 0.985 : 1.0);
+}
+
 function updateCore1() {
   var scen=document.getElementById("c1_scenario").value, targetT=parseFloat(document.getElementById("c1_target").value), limitT=parseFloat(document.getElementById("c1_limit").value);
   var ramp=parseFloat(document.getElementById("c1_ramp").value), dur=parseInt(document.getElementById("c1_dur").value,10), phaseStep=parseInt(document.getElementById("c1_phase").value,10);
@@ -343,14 +316,20 @@ function updateCore1() {
   }
   var finalBlk=blkArr[nPts-1], finalSpc=spcArr[nPts-1], gN=73;
   var X=new Float64Array(gN*gN), Y=new Float64Array(gN*gN), Zraw=new Float64Array(gN*gN);
-  var baseW=0.96114*(Math.max(0,finalSpc-25.0)/(145.8-25.0))*(liftOff?0.985:1.0);
+  // [Fix 1] Normalized so corner-to-center max-min equals target baseW on square specimen
+  var baseW=calcWarpageFromTemp(finalSpc, liftOff);
   var tx=0.002+0.0006*tcForce, ty=0.0015+0.0008*tcForce;
-  for (var j=0; j<gN; j++) { var y=-15.0+(30.0*j)/(gN-1); for (var i=0; i<gN; i++) { var x=-15.0+(30.0*i)/(gN-1), idx=j*gN+i; X[idx]=x; Y[idx]=y; Zraw[idx]=baseW*((x*x+y*y)/225.0-0.5)+tx*x+ty*y; } }
+  for (var j=0; j<gN; j++) { var y=-15.0+(30.0*j)/(gN-1); for (var i=0; i<gN; i++) { var x=-15.0+(30.0*i)/(gN-1), idx=j*gN+i; X[idx]=x; Y[idx]=y; Zraw[idx]=baseW*((x*x+y*y)/450.0-0.5)+tx*x+ty*y; } }
   var pl=removePlane2D(X, Y, Zraw, gN, gN), Zcorr=pl.Zcorr, zmin=pl.zmin, zmax=pl.zmax, W=pl.W;
 
+  // [Fix 4] Compute both raw range and baseline-corrected center sag (dh_A, dh_B)
   var edgeA=new Float64Array(gN), edgeB=new Float64Array(gN), minA=Infinity, maxA=-Infinity, minB=Infinity, maxB=-Infinity;
   for (var k=0; k<gN; k++) { var va=Zraw[k]*1000.0, vb=Zraw[k*gN+(gN-1)]*1000.0; edgeA[k]=va; edgeB[k]=vb; if(va<minA)minA=va; if(va>maxA)maxA=va; if(vb<minB)minB=vb; if(vb>maxB)maxB=vb; }
-  var dhA=maxA-minA, dhB=maxB-minB;
+  var mid = Math.floor(gN / 2);
+  var dhA = Math.abs(0.5 * (edgeA[0] + edgeA[gN - 1]) - edgeA[mid]);
+  var dhB = Math.abs(0.5 * (edgeB[0] + edgeB[gN - 1]) - edgeB[mid]);
+  var rawA = maxA - minA, rawB = maxB - minB;
+
   document.getElementById("kpi_blk").textContent=finalBlk.toFixed(1)+" °C"; document.getElementById("kpi_spc").textContent=finalSpc.toFixed(1)+" °C";
   document.getElementById("kpi_warp").textContent=W.toFixed(4)+" mm"; document.getElementById("kpi_edge").textContent=dhA.toFixed(0)+" / "+dhB.toFixed(0)+" μm";
 
@@ -358,14 +337,18 @@ function updateCore1() {
   drawHeatmap("cv_c1_moire", gN, gN, function(idx){ var g=Math.round(255*(0.5+0.5*Math.cos((2*Math.PI/0.25)*Zraw[idx]+0.5*Math.PI*phaseStep))); return [g,g,g]; }, true);
   draw3DSurface("cv_c1_height", X, Y, Zcorr, gN, gN, zmin, zmax, W);
   var xg=new Float64Array(gN); for (var k=0; k<gN; k++) xg[k]=-15.0+(30.0*k)/(gN-1);
-  drawLineChart("cv_c1_edge", xg, [{data:edgeA,color:"#0f172a",dash:[],label:"카메라 A(-Y)"},{data:edgeB,color:"#d97706",dash:[5,4],label:"카메라 B(+X)"}]);
+  drawLineChart("cv_c1_edge", xg, [{data:edgeA,color:"#0f172a",dash:[],label:"카메라 A(-Y) δh="+dhA.toFixed(0)+"μm"},{data:edgeB,color:"#d97706",dash:[5,4],label:"카메라 B(+X) δh="+dhB.toFixed(0)+"μm"}]);
 
   var warnLimit=scen==="revc"?320:165, box=document.getElementById("c1_summary");
   box.className=finalBlk>warnLimit?"status-box alert":"status-box ok";
-  box.textContent="블록: "+finalBlk.toFixed(2)+"°C | 시편: "+finalSpc.toFixed(2)+"°C | 순수 휨 W: "+W.toFixed(4)+" mm | 측면 편차: "+dhA.toFixed(1)+" / "+dhB.toFixed(1)+" μm";
+  box.textContent="블록: "+finalBlk.toFixed(2)+"°C | 시편: "+finalSpc.toFixed(2)+"°C | 순수 휨 W: "+W.toFixed(4)+" mm\n측면 기준선 보정 δh: "+dhA.toFixed(1)+" / "+dhB.toFixed(1)+" μm (원시 높이 범위: "+rawA.toFixed(1)+" / "+rawB.toFixed(1)+" μm)";
 
-  var rows=["time_min,target_C,block_CH1_C,specimen_CH3_C,warpage_W_mm"];
-  for (var i=0; i<nPts; i++) rows.push(tArr[i].toFixed(3)+","+refArr[i].toFixed(2)+","+blkArr[i].toFixed(2)+","+spcArr[i].toFixed(2)+","+W.toFixed(5));
+  // [Fix 3] Store time-varying W(t) for each row in CSV
+  var rows=["time_min,target_C,block_CH1_C,specimen_CH3_C,warpage_W_t_mm"];
+  for (var i=0; i<nPts; i++) {
+    var wt = calcWarpageFromTemp(spcArr[i], liftOff);
+    rows.push(tArr[i].toFixed(3)+","+refArr[i].toFixed(2)+","+blkArr[i].toFixed(2)+","+spcArr[i].toFixed(2)+","+wt.toFixed(5));
+  }
   c1LastCSV=rows.join("\n");
 }
 
@@ -388,63 +371,39 @@ function updateCore2() {
 
   var cv2=document.getElementById("cv_c2_ray"), ctx2=cv2.getContext("2d");
   ctx2.fillStyle="#ffffff"; ctx2.fillRect(0,0,cv2.width,cv2.height);
-  var gratY = 92 - (gap - 3.0) * 10;
-  var bendPx = warp * 28;
-  var specBaseY = 182;
-
+  var gratY = 92 - (gap - 3.0) * 10, bendPx = warp * 28, specBaseY = 182;
   ctx2.font="bold 11px sans-serif"; ctx2.fillStyle="#0f172a";
   ctx2.fillText("Ronchi 격자 (간극 "+gap.toFixed(1)+" mm, Step "+phase+")", 16, 20);
   ctx2.fillStyle="#334155";
   for (var gx=70; gx<=390; gx+=20) ctx2.fillRect(gx, gratY, 10, 6);
 
   ctx2.beginPath();
-  for (var i=0; i<=60; i++) {
-    var u = (i - 30) / 30, px = 230 + u * 150, py = specBaseY + bendPx * (u * u - 0.5);
-    if (i === 0) ctx2.moveTo(px, py); else ctx2.lineTo(px, py);
-  }
-  for (var i=60; i>=0; i--) {
-    var u = (i - 30) / 30, px = 230 + u * 150, py = specBaseY + bendPx * (u * u - 0.5) + 14;
-    ctx2.lineTo(px, py);
-  }
+  for (var i=0; i<=60; i++) { var u=(i-30)/30, px=230+u*150, py=specBaseY+bendPx*(u*u-0.5); if(i===0)ctx2.moveTo(px,py); else ctx2.lineTo(px,py); }
+  for (var i=60; i>=0; i--) { var u=(i-30)/30, px=230+u*150, py=specBaseY+bendPx*(u*u-0.5)+14; ctx2.lineTo(px,py); }
   ctx2.closePath();
   ctx2.fillStyle = specType==="opaque" ? "#94a3b8" : "rgba(56,189,248,0.28)";
-  ctx2.fill();
-  ctx2.strokeStyle = specType==="coated" ? "#0f172a" : "#0284c7";
-  ctx2.lineWidth = specType==="coated" ? 3.5 : 2.2;
-  ctx2.stroke();
+  ctx2.fill(); ctx2.strokeStyle = specType==="coated" ? "#0f172a" : "#0284c7"; ctx2.lineWidth = specType==="coated" ? 3.5 : 2.2; ctx2.stroke();
 
   var hitFrac = [-0.55, 0.0, 0.55];
   for (var rIdx=0; rIdx<hitFrac.length; rIdx++) {
     var u = hitFrac[rIdx], hx = 230 + u * 150, hy = specBaseY + bendPx * (u * u - 0.5);
-    ctx2.strokeStyle = "#f59e0b"; ctx2.lineWidth = 2.2; ctx2.beginPath();
-    ctx2.moveTo(hx - 65, gratY + 6); ctx2.lineTo(hx, hy); ctx2.stroke();
+    ctx2.strokeStyle = "#f59e0b"; ctx2.lineWidth = 2.2; ctx2.beginPath(); ctx2.moveTo(hx - 65, gratY + 6); ctx2.lineTo(hx, hy); ctx2.stroke();
     if (specType === "transparent") {
       ctx2.save(); ctx2.setLineDash([4, 3]); ctx2.strokeStyle = "#dc2626"; ctx2.lineWidth = 2;
       ctx2.beginPath(); ctx2.moveTo(hx, hy + 14); ctx2.lineTo(hx + 26, hy + 46); ctx2.stroke(); ctx2.restore();
-      ctx2.strokeStyle = "#60a5fa"; ctx2.lineWidth = 1.6;
-      ctx2.beginPath(); ctx2.moveTo(hx, hy); ctx2.lineTo(hx, gratY - 22); ctx2.stroke();
+      ctx2.strokeStyle = "#60a5fa"; ctx2.lineWidth = 1.6; ctx2.beginPath(); ctx2.moveTo(hx, hy); ctx2.lineTo(hx, gratY - 22); ctx2.stroke();
     } else {
-      ctx2.strokeStyle = "#1d4ed8"; ctx2.lineWidth = 2.2;
-      ctx2.beginPath(); ctx2.moveTo(hx, hy); ctx2.lineTo(hx, gratY - 22); ctx2.stroke();
+      ctx2.strokeStyle = "#1d4ed8"; ctx2.lineWidth = 2.2; ctx2.beginPath(); ctx2.moveTo(hx, hy); ctx2.lineTo(hx, gratY - 22); ctx2.stroke();
     }
   }
-
-  ctx2.font="11px sans-serif";
-  ctx2.fillStyle = specType==="transparent" ? "#b91c1c" : "#047857";
-  ctx2.fillText(
-    specType==="transparent"
-      ? "무처리 투명: 입사광 투과·이중반사(적색 점선)로 상부 무늬 명암비 저하"
-      : (specType==="coated"
-          ? "투명+백색 무광 코팅: 상면 산란 반사(청색 실선)로 명암비 복원"
-          : "기준 불투명 시편: 상면 산란 반사(청색 실선)로 고대비 무늬 형성"),
-    16, 272
-  );
+  ctx2.font="11px sans-serif"; ctx2.fillStyle = specType==="transparent" ? "#b91c1c" : "#047857";
+  ctx2.fillText(specType==="transparent" ? "무처리 투명: 입사광 투과·이중반사(적색 점선)로 상부 무늬 명암비 저하" : (specType==="coated" ? "투명+백색 무광 코팅: 상면 산란 반사(청색 실선)로 명암비 복원" : "기준 불투명 시편: 상면 산란 반사(청색 실선)로 고대비 무늬 형성"), 16, 272);
 
   var cv3=document.getElementById("cv_c2_fringe"), ctx3=cv3.getContext("2d"); ctx3.clearRect(0,0,cv3.width,cv3.height);
   var modes=[{name:"기준 Si/Cu",c:0.92,o:0.5,g:0,ox:40},{name:"무처리 투명",c:0.2,o:0.68,g:0.09,ox:355},{name:"투명+백색코팅",c:0.86,o:0.52,g:0,ox:670}], sN=80;
   for (var mIdx=0;mIdx<modes.length;mIdx++){
     var m=modes[mIdx], off=document.createElement("canvas"); off.width=sN; off.height=sN; var octx=off.getContext("2d"), im=octx.createImageData(sN,sN);
-    for (var j=0;j<sN;j++){ var y=-15+(30*j)/(sN-1); for (var i=0;i<sN;i++){ var x=-15+(30*i)/(sN-1), z=warp*((x*x+y*y)/225.0-0.5);
+    for (var j=0;j<sN;j++){ var y=-15+(30*j)/(sN-1); for (var i=0;i<sN;i++){ var x=-15+(30*i)/(sN-1), z=warp*((x*x+y*y)/450.0-0.5);
       var ph=(2*Math.PI/0.25)*z+0.5*Math.PI*phase, ph2=(2*Math.PI/0.25)*(z-0.6)+0.5*Math.PI*phase;
       var val=Math.max(0,Math.min(1,m.o+0.5*m.c*Math.cos(ph)+m.g*Math.cos(ph2))), gv=Math.round(255*val), p=(j*sN+i)*4;
       im.data[p]=gv; im.data[p+1]=gv; im.data[p+2]=gv; im.data[p+3]=255; }}
@@ -459,7 +418,9 @@ function updateExtension() {
   document.getElementById("ex_blk_val").textContent=blk+" °C"; document.getElementById("ex_acc_val").textContent=acc+" °C";
   document.getElementById("ex_gap_val").textContent=gap.toFixed(1)+" mm"; document.getElementById("ex_tc_val").textContent=tc.toFixed(1)+" mN";
 
-  var trip=rev==="Rev.C"?320:175, heaterOn=!(estop||(door&&blk>45)||(blk>trip)||fault), doorLocked=(blk>45||acc>45||fault||estop);
+  // [Fix 2] Sync Rev.D trip threshold with linked hardware profile (Rev.B: 175°C, Rev.C: 320°C)
+  var trip = (rev === "Rev.C" || rev === "Rev.D_C") ? 320 : 175;
+  var heaterOn=!(estop||(door&&blk>45)||(blk>trip)||fault), doorLocked=(blk>45||acc>45||fault||estop);
   var nT=80, tMin=new Float64Array(nT), cBlk=new Float64Array(nT), cThr=new Float64Array(nT);
   for (var i=0;i<nT;i++){ var m=(20*i)/(nT-1); tMin[i]=m; cThr[i]=45.0; cBlk[i]=heaterOn?(25+(blk-25)*(1-Math.exp(-(m*60)/180))):(25+(blk-25)*Math.exp(-(m*60)/260)); }
   drawLineChart("cv_ex_cool", tMin, [{data:cBlk,color:"#dc2626",dash:[],label:"블록"},{data:cThr,color:"#059669",dash:[5,4],label:"45°C 기준"}]);
@@ -471,11 +432,11 @@ function updateExtension() {
 
   var box=document.getElementById("ex_status");
   box.className=heaterOn&&gap>=1.5&&tc<=1.0?"status-box ok":"status-box alert";
-  box.textContent="히터: "+(heaterOn?"허용":"차단")+" | 도어 잠금: "+(doorLocked?"LOCKED":"UNLOCKED")+" | 간극: "+gap.toFixed(1)+" mm | 접촉력: "+tc.toFixed(1)+" mN | 연계: "+equip;
+  box.textContent="차단 임계: "+trip+"°C | 히터: "+(heaterOn?"허용":"차단")+" | 도어 잠금: "+(doorLocked?"LOCKED":"UNLOCKED")+" | 간극: "+gap.toFixed(1)+" mm | 접촉력: "+tc.toFixed(1)+" mN | 연계: "+equip;
 }
 
 var wmCSVText="";
-function analyzeMoire4Images(I0,I1,I2,I3,nx,ny,pitch,sizeL){
+function analyzeMoire4Images(I0,I1,I2,I3,nx,ny,pitch,sizeL,refW){
   var wr=new Float64Array(nx*ny), uw=new Float64Array(nx*ny);
   for (var i=0;i<nx*ny;i++) wr[i]=Math.atan2(I3[i]-I1[i],I0[i]-I2[i]);
   var cx=Math.floor(nx/2), cy=Math.floor(ny/2); uw[cy*nx+cx]=wr[cy*nx+cx];
@@ -494,20 +455,33 @@ function analyzeMoire4Images(I0,I1,I2,I3,nx,ny,pitch,sizeL){
   var xl=new Float64Array(nx), zl=new Float64Array(nx);
   for (var i=0;i<nx;i++){ xl[i]=-sizeL/2+(sizeL*i)/(nx-1); zl[i]=Zc[cy*nx+i]*1000.0; }
   drawLineChart("cv_wm_prof",xl,[{data:zl,color:"#1d4ed8",dash:[],label:"중앙 단면 (μm)"}]);
-  var err=((W-0.96114)/0.96114)*100.0;
-  document.getElementById("wm_kpi_w").textContent=W.toFixed(5)+" mm"; document.getElementById("wm_kpi_err").textContent=(err>=0?"+":"")+err.toFixed(3)+" %"; document.getElementById("wm_kpi_sens").textContent=pitch.toFixed(3)+" mm";
+
+  document.getElementById("wm_kpi_w").textContent=W.toFixed(5)+" mm";
+  document.getElementById("wm_kpi_sens").textContent=pitch.toFixed(3)+" mm";
+  if (refW !== null && refW > 0) {
+    var err=((W-refW)/refW)*100.0;
+    document.getElementById("wm_kpi_ref").textContent=refW.toFixed(5)+" mm";
+    document.getElementById("wm_kpi_err").textContent=(err>=0?"+":"")+err.toFixed(3)+" %";
+  } else {
+    document.getElementById("wm_kpi_ref").textContent="미지정 (실측 PNG)";
+    document.getElementById("wm_kpi_err").textContent="N/A";
+  }
   var rows=["x_mm,y_mm,height_corrected_mm"]; for (var i=0;i<nx*ny;i++) rows.push(X[i].toFixed(3)+","+Y[i].toFixed(3)+","+Zc[i].toFixed(6));
   wmCSVText=rows.join("\n"); return W;
 }
 
 function runSyntheticMoire(){
-  var pitch=parseFloat(document.getElementById("wm_pitch").value)||0.25, sizeL=parseFloat(document.getElementById("wm_size").value)||30.0, nx=80, ny=80;
+  var pitch=parseFloat(document.getElementById("wm_pitch").value)||0.25, sizeL=parseFloat(document.getElementById("wm_size").value)||30.0, nx=81, ny=81;
+  var targetRefW = 0.96114;
   var I0=new Float64Array(nx*ny), I1=new Float64Array(nx*ny), I2=new Float64Array(nx*ny), I3=new Float64Array(nx*ny);
+  var half2 = 2.0 * Math.pow(sizeL / 2.0, 2);
   for (var j=0;j<ny;j++){ var y=-sizeL/2+(sizeL*j)/(ny-1); for (var i=0;i<nx;i++){ var x=-sizeL/2+(sizeL*i)/(nx-1), idx=j*nx+i;
-    var z=0.96114*((x*x+y*y)/Math.pow(sizeL/2,2)-0.5)+0.004*x-0.003*y, ph=(2*Math.PI/pitch)*z;
+    // [Fix 1] Corner-to-center max-min normalized to targetRefW (0.96114 mm)
+    var z=targetRefW*((x*x+y*y)/half2-0.5)+0.004*x-0.003*y, ph=(2*Math.PI/pitch)*z;
     I0[idx]=127.5+110*Math.cos(ph); I1[idx]=127.5+110*Math.cos(ph+0.5*Math.PI); I2[idx]=127.5+110*Math.cos(ph+Math.PI); I3[idx]=127.5+110*Math.cos(ph+1.5*Math.PI); }}
-  var W=analyzeMoire4Images(I0,I1,I2,I3,nx,ny,pitch,sizeL), box=document.getElementById("wm_status");
-  box.className="status-box ok"; box.textContent="합성 검증 완료: 복원 W = "+W.toFixed(5)+" mm";
+  var W=analyzeMoire4Images(I0,I1,I2,I3,nx,ny,pitch,sizeL,targetRefW), box=document.getElementById("wm_status");
+  var relErr=((W-targetRefW)/targetRefW)*100.0;
+  box.className="status-box ok"; box.textContent="합성 검증 완료: 기준 "+targetRefW.toFixed(5)+" mm → 복원 W = "+W.toFixed(5)+" mm (상대오차 "+(relErr>=0?"+":"")+relErr.toFixed(3)+"%)";
 }
 
 function loadImageGray(file, targetN){
@@ -520,8 +494,7 @@ function loadImageGray(file, targetN){
   });
 }
 
-var drag3D = false, lastX3D = 0;
-var cv3D = document.getElementById("cv_c1_height");
+var drag3D = false, lastX3D = 0, cv3D = document.getElementById("cv_c1_height");
 cv3D.addEventListener("mousedown", function(e) { drag3D = true; lastX3D = e.clientX; cv3D.style.cursor = "grabbing"; });
 window.addEventListener("mouseup", function() { drag3D = false; cv3D.style.cursor = "grab"; });
 window.addEventListener("mousemove", function(e) { if (!drag3D) return; c1Yaw += (e.clientX - lastX3D) * 0.015; lastX3D = e.clientX; updateCore1(); });
@@ -529,7 +502,7 @@ window.addEventListener("mousemove", function(e) { if (!drag3D) return; c1Yaw +=
 ["c1_scenario","c1_target","c1_limit","c1_ramp","c1_dur","c1_phase","c1_tc","c1_ch3","c1_lift"].forEach(function(id){
   document.getElementById(id).addEventListener("input",updateCore1); document.getElementById(id).addEventListener("change",updateCore1);
 });
-document.getElementById("c1_csv_btn").addEventListener("click",function(){ downloadCSV("core1_summary.csv",c1LastCSV); });
+document.getElementById("c1_csv_btn").addEventListener("click",function(){ downloadCSV("core1_timeseries.csv",c1LastCSV); });
 ["c2_part","c2_spec_type","c2_gap","c2_warp","c2_phase"].forEach(function(id){
   document.getElementById(id).addEventListener("input",updateCore2); document.getElementById(id).addEventListener("change",updateCore2);
 });
@@ -540,10 +513,10 @@ document.getElementById("wm_synth_btn").addEventListener("click",runSyntheticMoi
 document.getElementById("wm_run_btn").addEventListener("click",function(){
   var f0=document.getElementById("wm_f0").files[0], f1=document.getElementById("wm_f1").files[0], f2=document.getElementById("wm_f2").files[0], f3=document.getElementById("wm_f3").files[0], box=document.getElementById("wm_status");
   if(!f0||!f1||!f2||!f3){ box.className="status-box alert"; box.textContent="PNG 4장을 모두 선택해 주세요."; return; }
-  var pitch=parseFloat(document.getElementById("wm_pitch").value)||0.25, sizeL=parseFloat(document.getElementById("wm_size").value)||30.0, nx=80;
+  var pitch=parseFloat(document.getElementById("wm_pitch").value)||0.25, sizeL=parseFloat(document.getElementById("wm_size").value)||30.0, nx=81;
   Promise.all([loadImageGray(f0,nx),loadImageGray(f1,nx),loadImageGray(f2,nx),loadImageGray(f3,nx)]).then(function(imgs){
-    var W=analyzeMoire4Images(imgs[0],imgs[1],imgs[2],imgs[3],nx,nx,pitch,sizeL);
-    box.className="status-box ok"; box.textContent="업로드 분석 완료: 복원 W = "+W.toFixed(5)+" mm";
+    var W=analyzeMoire4Images(imgs[0],imgs[1],imgs[2],imgs[3],nx,nx,pitch,sizeL,null);
+    box.className="status-box ok"; box.textContent="업로드 분석 완료: 복원 W = "+W.toFixed(5)+" mm (기준값 미입력 시 오차율 N/A)";
   });
 });
 document.getElementById("wm_csv_btn").addEventListener("click",function(){ if(!wmCSVText)runSyntheticMoire(); downloadCSV("moire_height_map.csv",wmCSVText); });
