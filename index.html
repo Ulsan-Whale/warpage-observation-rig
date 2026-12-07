@@ -140,7 +140,7 @@
 <header>
   <div>
     <h1>다층 시편 열변형 관찰 장비 (Warpage Observation Rig)</h1>
-    <p>Si/Cu (30×30×0.6 mm) 이중층 열변형 3D 입체 관찰 및 섀도 모아레 3D 복원 시뮬레이터</p>
+    <p>Si/Cu (30×30×0.6 mm) 이중층 열변형 3D 관찰창 시뮬레이터 및 섀도 모아레 3D 복원</p>
   </div>
   <div class="stepper">
     <button class="step-pill active" id="pill_1">1. 실험 조건 설정</button>
@@ -155,7 +155,7 @@
     <div class="setup-wrap">
       <div class="setup-hero">
         <h2>실험 조건을 설정하고 장비를 가동하세요</h2>
-        <p>가열 온도, 운전 시간, 격자 간극, 시편 종류를 설정한 뒤 <strong>[실험 시작하기]</strong>를 누르면 3D 입체 장비 구동과 간섭 무늬 변화가 시작됩니다.</p>
+        <p>가열 온도, 운전 시간, 격자 간극, 시편 종류를 설정한 뒤 <strong>[실험 시작하기]</strong> 를 누르면 유리 관찰창 너머 장비 구동과 시편 격자무늬 변화가 시작됩니다.</p>
       </div>
 
       <div class="setup-grid">
@@ -229,7 +229,7 @@
     <div class="live-top-bar">
       <div class="progress-wrap">
         <div class="progress-label">
-          <span id="live_status_text">3D 챔버 가열 및 섀도 모아레 간섭 무늬 실시간 관찰 중...</span>
+          <span id="live_status_text">관찰창 내부 시편 휨 및 모아레 무늬 실시간 구동 중...</span>
           <span id="live_time_text">0.0 / 20.0 min (0%)</span>
         </div>
         <div class="progress-track">
@@ -254,14 +254,14 @@
     <div class="live-grid">
       <div class="card">
         <h2>
-          <span>3D 입체 장비 절개 뷰 및 상부 시편 격자무늬 변화</span>
-          <span style="font-size:0.78rem; color:#475569; font-weight:600;">드래그하여 장비 좌우 회전</span>
+          <span>3D 유리 관찰창 장비 및 시편 위 모아레 무늬 변화</span>
+          <span style="font-size:0.78rem; color:#475569; font-weight:600;">드래그하여 3D 시점 미세 회전</span>
         </h2>
-        <canvas id="cv_live_rig" width="760" height="420" style="cursor:grab;"></canvas>
+        <canvas id="cv_live_rig" width="760" height="430" style="cursor:grab;"></canvas>
       </div>
       <div class="card">
         <h2>실시간 승온 추이 (블록 CH1 / 시편 CH3)</h2>
-        <canvas id="cv_live_chart" width="460" height="420"></canvas>
+        <canvas id="cv_live_chart" width="460" height="430"></canvas>
       </div>
     </div>
   </section>
@@ -327,9 +327,6 @@
 </main>
 
 <script>
-// =========================================================
-// Utility & Math
-// =========================================================
 function viridisColor(t) {
   t = Math.max(0, Math.min(1, t));
   return [
@@ -371,16 +368,13 @@ function downloadCSV(filename, text) {
   URL.revokeObjectURL(url);
 }
 
-// =========================================================
-// State
-// =========================================================
 var simData = null;
 var animTimer = null;
 var animIdx = 0;
 var animPaused = false;
 var animSpeed = 1;
 var yaw3D = 0.62;
-var rigYaw = -0.68; // 3D Rig rotation angle
+var rigYaw = -0.26; // Subtle 3D angle so front glass window faces viewer naturally
 
 function calcWarpage(spcTemp, liftOff) {
   return 0.96114 * (Math.max(0, spcTemp - 25.0) / (145.8 - 25.0)) * (liftOff ? 0.985 : 1.0);
@@ -505,20 +499,18 @@ document.getElementById("in_mode").addEventListener("change", function() {
 });
 
 // =========================================================
-// 3D Isometric Rig Renderer (Realistic Cutaway)
+// Realistic 3D Enclosure with Front Glass Window & Moire Specimen
 // =========================================================
-function draw3DRigAssembly(ctx, ox, oy, scale, blkTemp, curW, gap, specType, phaseStep) {
-  var ca = Math.cos(rigYaw), sa = Math.sin(rigYaw), tilt = 0.44;
+function drawRealistic3DRig(ctx, ox, oy, scale, blkTemp, spcTemp, curW, gap, specType, phaseStep) {
+  var ca = Math.cos(rigYaw), sa = Math.sin(rigYaw), tilt = 0.26;
   function P(x, y, z) {
     var rx = x * ca - y * sa;
     var ry = x * sa + y * ca;
     return {
       x: ox + rx * scale,
-      y: oy + ry * scale * tilt - z * scale * 0.92,
-      d: ry
+      y: oy + ry * scale * tilt - z * scale * 0.95
     };
   }
-
   function poly(pts, fill, stroke, lw) {
     ctx.beginPath();
     ctx.moveTo(pts[0].x, pts[0].y);
@@ -527,67 +519,63 @@ function draw3DRigAssembly(ctx, ox, oy, scale, blkTemp, curW, gap, specType, pha
     if (fill) { ctx.fillStyle = fill; ctx.fill(); }
     if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1; ctx.stroke(); }
   }
-
-  // Helper to draw an axis-aligned 3D box [x0,x1] x [y0,y1] x [z0,z1]
   function box3D(x0, x1, y0, y1, z0, z1, cTop, cFront, cSide, stroke) {
     var p000 = P(x0, y0, z0), p100 = P(x1, y0, z0), p110 = P(x1, y1, z0), p010 = P(x0, y1, z0);
     var p001 = P(x0, y0, z1), p101 = P(x1, y0, z1), p111 = P(x1, y1, z1), p011 = P(x0, y1, z1);
-
-    // Draw visible side faces based on camera orientation
-    if (Math.sin(rigYaw) < 0.7) poly([p000, p100, p101, p001], cFront, stroke, 0.9); // -Y front
-    if (Math.cos(rigYaw) > -0.7) poly([p100, p110, p111, p101], cSide, stroke, 0.9); // +X right
-    if (Math.sin(rigYaw) > 0.2) poly([p010, p110, p111, p011], cFront, stroke, 0.9); // +Y back
-    if (Math.cos(rigYaw) < -0.2) poly([p000, p010, p011, p001], cSide, stroke, 0.9); // -X left
-    poly([p001, p101, p111, p011], cTop, stroke, 1.0); // Top
+    poly([p000, p100, p101, p001], cFront, stroke, 1);
+    poly([p100, p110, p111, p101], cSide, stroke, 1);
+    poly([p001, p101, p111, p011], cTop, stroke, 1);
   }
 
-  // 1. Optical Breadboard Base (450 x 450 x 12 scaled)
-  box3D(-145, 145, -145, 145, -10, 0, "#334155", "#1e293b", "#0f172a", "#475569");
-  // M6 tapped hole grid on breadboard
-  ctx.fillStyle = "#0f172a";
-  for (var gx = -125; gx <= 125; gx += 25) {
-    for (var gy = -125; gy <= 125; gy += 25) {
-      if (Math.abs(gx) < 82 && Math.abs(gy) < 82) continue;
-      var hp = P(gx, gy, 0.2);
-      ctx.beginPath(); ctx.ellipse(hp.x, hp.y, 1.8, 1.0, 0, 0, Math.PI * 2); ctx.fill();
-    }
-  }
+  // Lab bench surface subtle grid
+  ctx.fillStyle = "#f1f5f9";
+  ctx.fillRect(10, 10, 480, 410);
+  ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 1;
+  for (var gx = 20; gx < 480; gx += 32) { ctx.beginPath(); ctx.moveTo(gx, 10); ctx.lineTo(gx, 420); ctx.stroke(); }
 
-  // 2. Chamber Back & Left Walls (1/4 Cutaway: -Y and +X front-right cut open!)
-  // Back wall (+Y = 78)
-  box3D(-78, 78, 68, 78, 0, 130, "#cbd5e1", "#94a3b8", "#64748b", "#475569");
-  // Left wall (-X = -78)
-  box3D(-78, -68, -78, 68, 0, 130, "#cbd5e1", "#94a3b8", "#64748b", "#475569");
-  // Chamber floor
-  box3D(-68, 68, -68, 68, 0, 4, "#64748b", "#475569", "#334155", "#334155");
+  // 1. Lower Control Base Cabinet (Dark anodized aluminum + front panel)
+  box3D(-105, 105, -72, 68, -48, 0, "#334155", "#1e293b", "#0f172a", "#0f172a");
 
-  // 3. Internal Heated Stack: Al Base -> Insulation -> Heater Block -> Supports
-  // Al Base
-  box3D(-42, 42, -42, 42, 4, 10, "#94a3b8", "#64748b", "#475569", "#334155");
-  // Ceramic/PEEK Insulation
-  box3D(-36, 36, -36, 36, 10, 20, "#d97706", "#b45309", "#92400e", "#78350f");
+  // Front control panel details: Power switch, LCD display, E-stop button
+  var pSw = P(-76, -72.5, -24);
+  ctx.fillStyle = "#0f172a"; ctx.fillRect(pSw.x - 8, pSw.y - 10, 16, 20);
+  ctx.fillStyle = "#94a3b8"; ctx.fillRect(pSw.x - 4, pSw.y - 6, 8, 8);
 
-  // Heater Block (glows warm red as temperature rises)
+  var pLcd = P(0, -72.5, -24);
+  ctx.fillStyle = "#0f172a"; ctx.fillRect(pLcd.x - 44, pLcd.y - 18, 88, 36);
+  ctx.fillStyle = "#1e3a8a"; ctx.fillRect(pLcd.x - 40, pLcd.y - 14, 80, 28);
+  ctx.fillStyle = "#7dd3fc"; ctx.font = "bold 9px monospace";
+  ctx.fillText("BLK " + blkTemp.toFixed(0) + "C", pLcd.x - 35, pLcd.y - 2);
+  ctx.fillStyle = "#6ee7b7";
+  ctx.fillText("SPC " + spcTemp.toFixed(0) + "C", pLcd.x - 35, pLcd.y + 10);
+
+  var pEst = P(72, -72.5, -24);
+  ctx.fillStyle = "#facc15"; ctx.beginPath(); ctx.arc(pEst.x, pEst.y, 13, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#dc2626"; ctx.beginPath(); ctx.arc(pEst.x, pEst.y, 9, 0, Math.PI * 2); ctx.fill();
+
+  // 2. Chamber Back & Side Walls (SUS304 stainless steel)
+  box3D(-96, 96, 54, 64, 0, 136, "#e2e8f0", "#cbd5e1", "#94a3b8", "#475569");
+  box3D(-96, -84, -64, 64, 0, 136, "#e2e8f0", "#cbd5e1", "#94a3b8", "#475569");
+  box3D(84, 96, -64, 64, 0, 136, "#e2e8f0", "#cbd5e1", "#94a3b8", "#475569");
+  // Chamber inner floor
+  box3D(-84, 84, -64, 54, 0, 6, "#64748b", "#475569", "#334155", "#334155");
+
+  // 3. Internal Heated Assembly & Warping Specimen with Moire Pattern
+  // Insulation plate
+  box3D(-46, 46, -34, 34, 6, 16, "#d97706", "#b45309", "#92400e", "#78350f");
+
+  // Heater block (glows warm with temperature)
   var heatT = Math.min(1, Math.max(0, (blkTemp - 25) / 295));
-  var hTop = "rgb(" + Math.round(148 + 90 * heatT) + "," + Math.round(163 - 95 * heatT) + "," + Math.round(184 - 115 * heatT) + ")";
-  var hFront = "rgb(" + Math.round(120 + 100 * heatT) + "," + Math.round(135 - 90 * heatT) + "," + Math.round(155 - 105 * heatT) + ")";
-  var hSide = "rgb(" + Math.round(95 + 95 * heatT) + "," + Math.round(110 - 80 * heatT) + "," + Math.round(130 - 95 * heatT) + ")";
-  box3D(-32, 32, -32, 32, 20, 38, hTop, hFront, hSide, "#475569");
+  var hTop = "rgb(" + Math.round(160 + 80 * heatT) + "," + Math.round(174 - 90 * heatT) + "," + Math.round(192 - 110 * heatT) + ")";
+  var hFront = "rgb(" + Math.round(130 + 95 * heatT) + "," + Math.round(145 - 85 * heatT) + "," + Math.round(165 - 100 * heatT) + ")";
+  box3D(-38, 38, -28, 28, 16, 32, hTop, hFront, "#64748b", "#334155");
 
-  // Two Cartridge Heater ports on front face
-  [-15, 15].forEach(function(hx) {
-    var cp = P(hx, -32.2, 29);
-    ctx.fillStyle = heatT > 0.25 ? "#ef4444" : "#334155";
-    ctx.strokeStyle = "#1e293b"; ctx.lineWidth = 1.2;
-    ctx.beginPath(); ctx.arc(cp.x, cp.y, 4.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-  });
+  // Two parallel SUS304 supports
+  box3D(-24, -18, -24, 24, 32, 39, "#e2e8f0", "#cbd5e1", "#94a3b8", "#475569");
+  box3D(18, 24, -24, 24, 32, 39, "#e2e8f0", "#cbd5e1", "#94a3b8", "#475569");
 
-  // Two SUS304 Parallel Support Rails (X = -20, +20)
-  box3D(-22, -18, -26, 26, 38, 45, "#e2e8f0", "#cbd5e1", "#94a3b8", "#475569");
-  box3D(18, 22, -26, 26, 38, 45, "#e2e8f0", "#cbd5e1", "#94a3b8", "#475569");
-
-  // 4. 3D Warping Si/Cu Bilayer Specimen Mesh (bends upward at corners with curW!)
-  var sN = 14, halfS = 26, zBase = 45.5, warpAmp = curW * 11.5;
+  // Warping Specimen with live Moire fringe colors on top surface!
+  var sN = 16, halfS = 28, zBase = 39.5, warpAmp = curW * 10.5;
   function specPt(i, j, dz) {
     var u = -1 + (2 * i) / sN;
     var v = -1 + (2 * j) / sN;
@@ -595,79 +583,84 @@ function draw3DRigAssembly(ctx, ox, oy, scale, blkTemp, curW, gap, specType, pha
     return P(u * halfS, v * halfS, zBase + zLift + (dz || 0));
   }
 
-  // Bottom Cu layer edge + Top Si layer surface
+  var contrast = specType === "transparent" ? 0.25 : (specType === "coated" ? 0.86 : 0.94);
+  var baseBright = specType === "transparent" ? 175 : (specType === "coated" ? 145 : 95);
+
   for (var j = 0; j < sN; j++) {
     for (var i = 0; i < sN; i++) {
-      var p00 = specPt(i, j, 1.4), p10 = specPt(i + 1, j, 1.4);
-      var p11 = specPt(i + 1, j + 1, 1.4), p01 = specPt(i, j + 1, 1.4);
-      var fillC = specType === "transparent" ? "rgba(56,189,248,0.38)" : (specType === "coated" ? "#f8fafc" : "#334155");
-      poly([p00, p10, p11, p01], fillC, "rgba(15,23,42,0.28)", 0.5);
+      var uMid = -1 + (2 * (i + 0.5)) / sN;
+      var vMid = -1 + (2 * (j + 0.5)) / sN;
+      var zMm = curW * (0.5 * (uMid * uMid + vMid * vMid) - 0.5);
+      var ph = (2 * Math.PI / 0.25) * zMm + 0.5 * Math.PI * phaseStep;
+      var fringeVal = 0.5 + 0.5 * contrast * Math.cos(ph);
+      var g = Math.round(Math.min(255, Math.max(20, baseBright + fringeVal * 135)));
+
+      var cellFill = specType === "transparent"
+        ? "rgba(" + g + "," + Math.min(255, g + 25) + ",255,0.68)"
+        : "rgb(" + g + "," + g + "," + g + ")";
+
+      poly([specPt(i, j, 1.2), specPt(i + 1, j, 1.2), specPt(i + 1, j + 1, 1.2), specPt(i, j + 1, 1.2)],
+           cellFill, "rgba(15,23,42,0.18)", 0.45);
     }
   }
-  // Copper lower rim along front (-Y) and right (+X) edges
+  // Copper rim along front (-Y) edge
   for (var i = 0; i < sN; i++) {
-    poly([specPt(i, 0, 0), specPt(i + 1, 0, 0), specPt(i + 1, 0, 1.4), specPt(i, 0, 1.4)], "#d97706", "#92400e", 0.6);
-    poly([specPt(sN, i, 0), specPt(sN, i + 1, 0), specPt(sN, i + 1, 1.4), specPt(sN, i, 1.4)], "#b45309", "#78350f", 0.6);
+    poly([specPt(i, 0, 0), specPt(i + 1, 0, 0), specPt(i + 1, 0, 1.2), specPt(i, 0, 1.2)],
+         "#d97706", "#92400e", 0.6);
   }
 
-  // 5. Ronchi Grating & Frame above specimen
-  var zGrat = 48 + gap * 4.2;
-  // Grating outer frame
-  box3D(-34, 34, -34, -30, zGrat - 1.5, zGrat + 1.5, "#1e293b", "#0f172a", "#0f172a", "#334155");
-  box3D(-34, 34, 30, 34, zGrat - 1.5, zGrat + 1.5, "#1e293b", "#0f172a", "#0f172a", "#334155");
-  box3D(-34, -30, -30, 30, zGrat - 1.5, zGrat + 1.5, "#1e293b", "#0f172a", "#0f172a", "#334155");
-  box3D(30, 34, -30, 30, zGrat - 1.5, zGrat + 1.5, "#1e293b", "#0f172a", "#0f172a", "#334155");
-  // Grating lines
-  ctx.strokeStyle = "rgba(15, 23, 42, 0.72)";
-  ctx.lineWidth = 1.1;
-  for (var lx = -28; lx <= 28; lx += 4) {
-    var gp1 = P(lx, -30, zGrat), gp2 = P(lx, 30, zGrat);
-    ctx.beginPath(); ctx.moveTo(gp1.x, gp1.y); ctx.lineTo(gp2.x, gp2.y); ctx.stroke();
+  // Ronchi Grating frame above specimen
+  var zGrat = 43 + gap * 3.8;
+  poly([P(-34,-34,zGrat), P(34,-34,zGrat), P(34,34,zGrat), P(-34,34,zGrat)],
+       "rgba(30,41,59,0.14)", "#1e293b", 1.3);
+  ctx.strokeStyle = "rgba(15,23,42,0.55)"; ctx.lineWidth = 0.9;
+  for (var lx = -28; lx <= 28; lx += 4.5) {
+    var g1 = P(lx, -30, zGrat), g2 = P(lx, 30, zGrat);
+    ctx.beginPath(); ctx.moveTo(g1.x, g1.y); ctx.lineTo(g2.x, g2.y); ctx.stroke();
   }
 
-  // 6. Chamber Top Roof & Observation Window
-  box3D(-78, 78, -78, 78, 130, 136, "#e2e8f0", "#cbd5e1", "#94a3b8", "#475569");
-  // Top Glass Window
-  poly([P(-42,-42,136.3), P(42,-42,136.3), P(42,42,136.3), P(-42,42,136.3)], "rgba(186,230,253,0.45)", "#0284c7", 1.2);
+  // Top Camera C mount & lens inside upper chamber
+  box3D(-10, 10, -10, 10, 112, 134, "#1e293b", "#0f172a", "#020617", "#020617");
 
-  // 7. 45° LED Oblique Illuminator & Light Beam
-  box3D(-68, -50, -14, 14, 144, 158, "#f59e0b", "#d97706", "#b45309", "#78350f");
-  var lSrc = P(-52, 0, 144), lHit1 = P(-24, -24, zBase + 2), lHit2 = P(24, 24, zBase + 2);
-  ctx.fillStyle = "rgba(253, 224, 71, 0.16)";
-  ctx.beginPath(); ctx.moveTo(lSrc.x, lSrc.y); ctx.lineTo(lHit1.x, lHit1.y); ctx.lineTo(lHit2.x, lHit2.y); ctx.closePath(); ctx.fill();
+  // 4. Chamber Top Roof & Front Frame with Large Transparent Glass Window
+  box3D(-96, 96, -64, 64, 136, 144, "#e2e8f0", "#cbd5e1", "#94a3b8", "#475569");
 
-  // 8. Top Mast & Camera C (Shadow Moire)
-  box3D(-8, 8, 72, 86, 0, 215, "#94a3b8", "#64748b", "#475569", "#334155");
-  box3D(-8, 8, -10, 72, 203, 215, "#cbd5e1", "#94a3b8", "#64748b", "#334155");
-  // Camera C body & lens
-  box3D(-14, 14, -14, 14, 178, 203, "#1d4ed8", "#1e40af", "#1e3a8a", "#0f172a");
-  box3D(-9, 9, -9, 9, 158, 178, "#334155", "#1e293b", "#0f172a", "#0f172a");
+  // Front metal frame around glass window (y = -64, z = 6..136)
+  // Left pillar, Right pillar, Bottom sill, Top lintel
+  box3D(-96, -74, -64, -56, 6, 136, "#cbd5e1", "#94a3b8", "#64748b", "#475569");
+  box3D(74, 96, -64, -56, 6, 136, "#cbd5e1", "#94a3b8", "#64748b", "#475569");
+  box3D(-74, 74, -64, -56, 6, 22, "#cbd5e1", "#94a3b8", "#64748b", "#475569");
+  box3D(-74, 74, -64, -56, 120, 136, "#cbd5e1", "#94a3b8", "#64748b", "#475569");
 
-  // 9. Side Cameras A (-Y) and B (+X) on Optical Posts
-  // Camera A (-Y)
-  box3D(-5, 5, -125, -115, 0, 48, "#64748b", "#475569", "#334155", "#1e293b");
-  box3D(-12, 12, -135, -108, 42, 62, "#0f766e", "#115e59", "#134e4a", "#0f172a");
-  box3D(-7, 7, -108, -92, 47, 57, "#334155", "#1e293b", "#0f172a", "#0f172a");
+  // Transparent Glass Pane over the front opening (y = -60, z = 22..120)
+  var gl00 = P(-74, -60, 22), gl10 = P(74, -60, 22), gl11 = P(74, -60, 120), gl01 = P(-74, -60, 120);
+  poly([gl00, gl10, gl11, gl01], "rgba(186, 230, 253, 0.16)", "rgba(125, 211, 252, 0.75)", 1.2);
 
-  // Camera B (+X)
-  box3D(115, 125, -5, 5, 0, 48, "#64748b", "#475569", "#334155", "#1e293b");
-  box3D(108, 135, -12, 12, 42, 62, "#0f766e", "#115e59", "#134e4a", "#0f172a");
-  box3D(92, 108, -7, 7, 47, 57, "#334155", "#1e293b", "#0f172a", "#0f172a");
+  // Subtle diagonal glass reflection highlights
+  ctx.save();
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.42)";
+  ctx.lineWidth = 3;
+  var r1a = P(-56, -60, 108), r1b = P(-12, -60, 34);
+  var r2a = P(-40, -60, 112), r2b = P(4, -60, 38);
+  ctx.beginPath(); ctx.moveTo(r1a.x, r1a.y); ctx.lineTo(r1b.x, r1b.y); ctx.stroke();
+  ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(r2a.x, r2a.y); ctx.lineTo(r2b.x, r2b.y); ctx.stroke();
+  ctx.restore();
 
-  // Labels on 3D components
+  // Door latch handle on right front frame
+  var hnd = P(84, -66, 70);
+  ctx.fillStyle = "#e2e8f0"; ctx.strokeStyle = "#475569"; ctx.lineWidth = 1.2;
+  ctx.fillRect(hnd.x - 3, hnd.y - 14, 6, 28); ctx.strokeRect(hnd.x - 3, hnd.y - 14, 6, 28);
+
+  // Callout labels
   ctx.font = "bold 11px sans-serif";
-  var lblC = P(18, 0, 192);
-  ctx.fillStyle = "#1e3a8a"; ctx.fillText("상부 카메라 C (모아레)", lblC.x + 6, lblC.y);
-  var lblA = P(0, -135, 68);
-  ctx.fillStyle = "#0f766e"; ctx.fillText("측면 카메라 A", lblA.x - 32, lblA.y - 4);
-  var lblB = P(125, 0, 68);
-  ctx.fillStyle = "#0f766e"; ctx.fillText("측면 카메라 B", lblB.x - 10, lblB.y - 4);
-  var lblH = P(36, -32, 26);
-  ctx.fillStyle = "#b91c1c"; ctx.fillText("블록 " + blkTemp.toFixed(0) + "°C", lblH.x + 4, lblH.y);
+  var pSpecLbl = P(0, 0, zBase + warpAmp + 10);
+  ctx.fillStyle = "#0f172a";
+  ctx.fillText("시편 위 모아레 무늬", pSpecLbl.x - 42, pSpecLbl.y - 4);
 }
 
 // =========================================================
-// Stage 2: Live Rig + Fringe Animation Renderer
+// Stage 2: Live Frame
 // =========================================================
 function renderLiveFrame(idx) {
   var d = simData;
@@ -685,16 +678,15 @@ function renderLiveFrame(idx) {
   ctx.fillStyle = "#f8fafc"; ctx.fillRect(0, 0, cv.width, cv.height);
 
   var phaseStep = Math.floor(idx / 12) % 4;
-  // Draw 3D Cutaway Assembly on Left/Center
-  draw3DRigAssembly(ctx, 255, 295, 1.22, blk, curW, d.params.gap, d.params.specType, phaseStep);
+  drawRealistic3DRig(ctx, 255, 315, 1.48, blk, spc, curW, d.params.gap, d.params.specType, phaseStep);
 
-  // Draw Live Shadow Moire Camera C Feed Card on Right
-  var cardX = 505, cardY = 26, cardW = 235, cardH = 365;
+  // Right card: Camera C zoomed fringe view
+  var cardX = 505, cardY = 26, cardW = 235, cardH = 378;
   ctx.fillStyle = "#ffffff"; ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 1.2;
   ctx.fillRect(cardX, cardY, cardW, cardH); ctx.strokeRect(cardX, cardY, cardW, cardH);
 
   ctx.fillStyle = "#0f172a"; ctx.font = "bold 12px sans-serif";
-  ctx.fillText("상부 카메라 C 실시간 영상", cardX + 14, cardY + 24);
+  ctx.fillText("상부 카메라 C 상세 영상", cardX + 14, cardY + 24);
   ctx.fillStyle = "#475569"; ctx.font = "11px sans-serif";
   ctx.fillText("위상 이동 Step " + phaseStep + " (" + (phaseStep * 90) + "°)", cardX + 14, cardY + 42);
 
@@ -728,7 +720,6 @@ function renderLiveFrame(idx) {
   ctx.fillText("간섭 차수: 약 " + (curW / 0.25).toFixed(2) + " 차수", cardX + 16, oy + box + 64);
   ctx.fillText("격자 간극: " + d.params.gap.toFixed(1) + " mm 유지", cardX + 16, oy + box + 82);
 
-  // Right Chart: Live Temperature Curve
   drawLineChart("cv_live_chart", d.tArr, [
     { data: d.refArr, color: "#475569", dash: [5, 4], label: "목표 온도 (°C)" },
     { data: d.blkArr, color: "#dc2626", dash: [], label: "가열 블록 CH1 (°C)" },
@@ -830,9 +821,6 @@ function startLivePlayback() {
   }, 45);
 }
 
-// =========================================================
-// Stage 3: Final Results Renderer
-// =========================================================
 function draw3DFixedSurface(canvasId, X, Y, Z, nx, ny, Wval) {
   var cv = document.getElementById(canvasId), ctx = cv.getContext("2d"), W = cv.width, H = cv.height;
   ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, H);
@@ -943,9 +931,6 @@ function renderFinalResults() {
     "측면 카메라(A·B)의 양 끝단 기준선 보정 처짐은 " + d.dhA.toFixed(1) + " / " + d.dhB.toFixed(1) + " μm 이며, 열전대 접촉력(" + d.params.tcForce.toFixed(1) + " mN)에 의한 원시 기울기(" + d.rawA.toFixed(1) + " / " + d.rawB.toFixed(1) + " μm)가 성공적으로 분리되었습니다.";
 }
 
-// =========================================================
-// Event Listeners
-// =========================================================
 document.getElementById("btn_start").addEventListener("click", function() {
   simData = runSimulationModel(getSetupParams());
   startLivePlayback();
@@ -978,18 +963,17 @@ document.getElementById("pill_1").addEventListener("click", function() { if (ani
 document.getElementById("pill_2").addEventListener("click", function() { if (!simData) simData = runSimulationModel(getSetupParams()); startLivePlayback(); });
 document.getElementById("pill_3").addEventListener("click", function() { if (animTimer) { clearInterval(animTimer); animTimer = null; } if (!simData) simData = runSimulationModel(getSetupParams()); renderFinalResults(); goStage(3); });
 
-// Drag rotation on 3D Rig (Stage 2)
+// Clamp subtle yaw (-0.65 ~ +0.25 rad) so front glass window remains visible
 var draggingRig = false, lastXRig = 0, cvRig = document.getElementById("cv_live_rig");
 cvRig.addEventListener("mousedown", function(e) { draggingRig = true; lastXRig = e.clientX; cvRig.style.cursor = "grabbing"; });
 window.addEventListener("mouseup", function() { draggingRig = false; cvRig.style.cursor = "grab"; });
 window.addEventListener("mousemove", function(e) {
   if (!draggingRig || !simData) return;
-  rigYaw += (e.clientX - lastXRig) * 0.015;
+  rigYaw = Math.max(-0.65, Math.min(0.25, rigYaw + (e.clientX - lastXRig) * 0.01));
   lastXRig = e.clientX;
   renderLiveFrame(animIdx);
 });
 
-// Drag rotation on 3D Warpage Surface (Stage 3)
 var dragging3D = false, lastX3D = 0, cv3D = document.getElementById("cv_res_3d");
 cv3D.addEventListener("mousedown", function(e) { dragging3D = true; lastX3D = e.clientX; cv3D.style.cursor = "grabbing"; });
 window.addEventListener("mouseup", function() { dragging3D = false; cv3D.style.cursor = "grab"; });
