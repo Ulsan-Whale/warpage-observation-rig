@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>다층 시편 열변형 관찰 장비 3D 시뮬레이터</title>
+<title>다층 시편 열변형 관찰 장비 시뮬레이터</title>
 <style>
   :root {
-    --bg: #eef2f6;
+    --bg: #f1f5f9;
     --card: #ffffff;
     --border: #cbd5e1;
     --primary: #1d4ed8;
@@ -25,7 +25,7 @@
   header {
     background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
     color: #fff;
-    padding: 15px 24px;
+    padding: 16px 24px;
     border-bottom: 3px solid #38bdf8;
     display: flex;
     flex-wrap: wrap;
@@ -33,10 +33,14 @@
     align-items: center;
     gap: 12px;
   }
-  header h1 { margin: 0 0 3px 0; font-size: 1.22rem; }
-  header p { margin: 0; font-size: 0.82rem; color: #cbd5e1; }
+  header h1 { margin: 0 0 3px 0; font-size: 1.25rem; }
+  header p { margin: 0; font-size: 0.84rem; color: #cbd5e1; }
 
-  .stepper { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .stepper {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
   .step-pill {
     padding: 7px 14px;
     border-radius: 999px;
@@ -48,10 +52,22 @@
     cursor: pointer;
     transition: all 0.2s;
   }
-  .step-pill.active { background: #38bdf8; color: #0f172a; border-color: #38bdf8; }
-  .step-pill.done { background: rgba(16, 185, 129, 0.25); color: #a7f3d0; border-color: #10b981; }
+  .step-pill.active {
+    background: #38bdf8;
+    color: #0f172a;
+    border-color: #38bdf8;
+  }
+  .step-pill.done {
+    background: rgba(16, 185, 129, 0.25);
+    color: #a7f3d0;
+    border-color: #10b981;
+  }
 
-  main { max-width: 1380px; margin: 20px auto; padding: 0 20px 40px 20px; }
+  main {
+    max-width: 1320px;
+    margin: 22px auto;
+    padding: 0 20px 40px 20px;
+  }
   .stage { display: none; }
   .stage.active { display: block; animation: fadeIn 0.25s ease; }
   @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
@@ -60,133 +76,204 @@
     background: var(--card);
     border: 1px solid var(--border);
     border-radius: 12px;
-    padding: 18px;
+    padding: 20px;
     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
   }
   .card h2 {
-    margin: 0 0 12px 0;
-    font-size: 1.04rem;
+    margin: 0 0 14px 0;
+    font-size: 1.06rem;
     color: var(--primary-dark);
     border-bottom: 1px solid #e2e8f0;
     padding-bottom: 8px;
+  }
+
+  /* Stage 1 Setup Layout */
+  .setup-wrap {
+    max-width: 960px;
+    margin: 0 auto;
+  }
+  .setup-hero {
+    text-align: center;
+    margin-bottom: 20px;
+  }
+  .setup-hero h2 {
+    border: none;
+    font-size: 1.45rem;
+    margin-bottom: 6px;
+    color: var(--text);
+  }
+  .setup-hero p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.92rem;
+  }
+  .setup-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+  }
+  @media (max-width: 820px) { .setup-grid { grid-template-columns: 1fr; } }
+
+  .control-group { margin-bottom: 13px; font-size: 0.88rem; }
+  .control-group label {
+    display: flex;
+    justify-content: space-between;
+    font-weight: 700;
+    margin-bottom: 5px;
+    color: #1e293b;
+  }
+  .control-group label span { color: var(--primary); font-weight: 800; }
+  .control-group input[type="range"], .control-group select {
+    width: 100%;
+    padding: 6px 8px;
+    border-radius: 6px;
+    border: 1px solid #cbd5e1;
+    font-size: 0.88rem;
+  }
+  .control-group input[type="range"] { padding: 0; }
+  .check-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 9px;
+    font-size: 0.88rem;
+    font-weight: 600;
+  }
+
+  .start-bar {
+    margin-top: 22px;
+    text-align: center;
+  }
+  .btn-start {
+    background: linear-gradient(135deg, #1d4ed8 0%, #0f766e 100%);
+    color: #fff;
+    border: none;
+    padding: 14px 42px;
+    font-size: 1.08rem;
+    font-weight: 800;
+    border-radius: 10px;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(29, 78, 216, 0.3);
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .btn-start:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(29, 78, 216, 0.38);
+  }
+
+  /* Stage 2 Live Simulation Layout */
+  .live-top-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding: 14px 18px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+  .progress-wrap {
+    flex: 1;
+    min-width: 240px;
+  }
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.86rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .progress-track {
+    width: 100%;
+    height: 10px;
+    background: #e2e8f0;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #1d4ed8, #10b981);
+    transition: width 0.08s linear;
+  }
+  .live-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 18px;
+  }
+  @media (max-width: 960px) { .live-grid { grid-template-columns: 1fr; } }
+
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  @media (max-width: 780px) { .kpi-row { grid-template-columns: repeat(2, 1fr); } }
+  .kpi {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .kpi .k-label { font-size: 0.76rem; color: var(--muted); font-weight: 600; }
+  .kpi .k-val { font-size: 1.05rem; font-weight: 800; color: var(--primary-dark); margin-top: 3px; }
+
+  /* Stage 3 Results Layout */
+  .results-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+  @media (max-width: 860px) { .results-grid { grid-template-columns: 1fr; } }
+  .chart-box {
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 12px;
+    background: #fff;
+  }
+  .chart-title {
+    font-size: 0.9rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: #1e293b;
     display: flex;
     justify-content: space-between;
     align-items: center;
   }
-
-  /* Stage 1 Setup */
-  .setup-wrap { max-width: 960px; margin: 0 auto; }
-  .setup-hero { text-align: center; margin-bottom: 18px; }
-  .setup-hero h2 { border: none; display: block; font-size: 1.42rem; margin-bottom: 6px; color: var(--text); }
-  .setup-hero p { margin: 0; color: var(--muted); font-size: 0.9rem; }
-  .setup-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
-  @media (max-width: 820px) { .setup-grid { grid-template-columns: 1fr; } }
-
-  .control-group { margin-bottom: 12px; font-size: 0.88rem; }
-  .control-group label { display: flex; justify-content: space-between; font-weight: 700; margin-bottom: 5px; color: #1e293b; }
-  .control-group label span { color: var(--primary); font-weight: 800; }
-  .control-group input[type="range"], .control-group select {
-    width: 100%; padding: 6px 8px; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 0.88rem;
-  }
-  .control-group input[type="range"] { padding: 0; }
-  .check-row { display: flex; align-items: center; gap: 8px; margin-bottom: 9px; font-size: 0.88rem; font-weight: 600; }
-
-  .start-bar { margin-top: 20px; text-align: center; }
-  .btn-start {
-    background: linear-gradient(135deg, #1d4ed8 0%, #0f766e 100%);
-    color: #fff; border: none; padding: 14px 42px; font-size: 1.06rem; font-weight: 800;
-    border-radius: 10px; cursor: pointer; box-shadow: 0 4px 14px rgba(29, 78, 216, 0.3);
-  }
-  .btn-start:hover { transform: translateY(-1px); }
-
-  /* Stage 2 Live Simulation */
-  .live-top-bar {
-    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-    gap: 12px; margin-bottom: 14px; padding: 12px 16px; background: #fff;
-    border: 1px solid var(--border); border-radius: 10px;
-  }
-  .progress-wrap { flex: 1; min-width: 240px; }
-  .progress-label { display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 700; margin-bottom: 6px; }
-  .progress-track { width: 100%; height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
-  .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #1d4ed8, #10b981); transition: width 0.08s linear; }
-
-  .live-grid { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 16px; }
-  @media (max-width: 1040px) { .live-grid { grid-template-columns: 1fr; } }
-
-  .three-viewport {
-    position: relative;
-    width: 100%;
-    height: 440px;
-    border-radius: 8px;
-    overflow: hidden;
-    border: 1px solid #cbd5e1;
-    background: #d8dee6;
-    cursor: grab;
-  }
-  .three-viewport:active { cursor: grabbing; }
-  .three-hud {
-    position: absolute;
-    top: 10px;
-    left: 10px;
-    background: rgba(15, 23, 42, 0.78);
-    color: #f8fafc;
-    padding: 7px 11px;
-    border-radius: 6px;
-    font-size: 0.78rem;
-    line-height: 1.45;
-    pointer-events: none;
-  }
-  .three-hud-right {
-    position: absolute;
-    top: 10px;
-    right: 10px;
-    width: 136px;
-    background: rgba(255, 255, 255, 0.94);
-    border: 1px solid #94a3b8;
-    border-radius: 8px;
-    padding: 6px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
-    pointer-events: none;
-  }
-  .three-hud-right .hud-title {
-    font-size: 0.72rem;
-    font-weight: 800;
-    color: #0f172a;
-    margin-bottom: 4px;
-    text-align: center;
-  }
-  .three-hud-right canvas {
+  canvas {
     width: 100%;
     height: auto;
-    border-radius: 4px;
-    border: 1px solid #cbd5e1;
+    display: block;
+    border: 1px solid #f1f5f9;
+    border-radius: 6px;
+    background: #fff;
   }
-  .three-hud-right .hud-sub {
-    font-size: 0.7rem;
-    color: #1e3a8a;
+
+  .btn {
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 6px;
     font-weight: 700;
-    margin-top: 4px;
-    text-align: center;
+    cursor: pointer;
+    font-size: 0.85rem;
   }
-
-  .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
-  @media (max-width: 780px) { .kpi-row { grid-template-columns: repeat(2, 1fr); } }
-  .kpi { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 12px; }
-  .kpi .k-label { font-size: 0.76rem; color: var(--muted); font-weight: 600; }
-  .kpi .k-val { font-size: 1.05rem; font-weight: 800; color: var(--primary-dark); margin-top: 3px; }
-
-  /* Stage 3 Results */
-  .results-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
-  @media (max-width: 860px) { .results-grid { grid-template-columns: 1fr; } }
-  .chart-box { border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; background: #fff; }
-  .chart-title { font-size: 0.9rem; font-weight: 700; margin-bottom: 8px; color: #1e293b; display: flex; justify-content: space-between; align-items: center; }
-  canvas.report-cv { width: 100%; height: auto; display: block; border: 1px solid #f1f5f9; border-radius: 6px; background: #fff; }
-
-  .btn { background: var(--primary); color: #fff; border: none; padding: 8px 14px; border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 0.85rem; }
   .btn.secondary { background: var(--accent); }
   .btn.outline { background: #fff; color: var(--text); border: 1px solid #94a3b8; }
 
-  .status-box { margin-top: 14px; padding: 12px 14px; border-radius: 8px; background: #f1f5f9; border-left: 4px solid var(--primary); font-size: 0.86rem; line-height: 1.5; }
+  .status-box {
+    margin-top: 14px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    background: #f1f5f9;
+    border-left: 4px solid var(--primary);
+    font-size: 0.86rem;
+    line-height: 1.5;
+  }
   .status-box.ok { border-left-color: #059669; background: #ecfdf5; }
   .status-box.alert { border-left-color: #dc2626; background: #fef2f2; }
 </style>
@@ -195,23 +282,25 @@
 
 <header>
   <div>
-    <h1>다층 시편 열변형 관찰 장비 (Warpage Observation Rig) 3D 시뮬레이터</h1>
-    <p>전면 유리창 챔버 · 하단 디지털 온도 표시 · 시편 위 실시간 모아레 무늬 · 3D 휨 곡면 복원</p>
+    <h1>다층 시편 열변형 관찰 장비 (Warpage Observation Rig)</h1>
+    <p>Si/Cu (30×30×0.6 mm) 이중층 열변형 실시간 관찰 및 섀도 모아레 3D 복원 시뮬레이터</p>
   </div>
   <div class="stepper">
     <button class="step-pill active" id="pill_1">1. 실험 조건 설정</button>
-    <button class="step-pill" id="pill_2">2. 실시간 3D 장비 구동</button>
+    <button class="step-pill" id="pill_2">2. 실시간 장비 구동</button>
     <button class="step-pill" id="pill_3">3. 시뮬레이션 결과 리포트</button>
   </div>
 </header>
 
 <main>
-  <!-- STAGE 1: 설정 -->
+  <!-- =========================================================
+       STAGE 1: 실험 조건 설정 화면
+       ========================================================= -->
   <section id="stage1" class="stage active">
     <div class="setup-wrap">
       <div class="setup-hero">
-        <h2>실험 조건을 설정하고 3D 장비를 가동하세요</h2>
-        <p>온도, 시간, 격자 간극, 시편 조건을 설정한 뒤 <strong>[실험 시작하기]</strong> 를 누르면 유리창 너머 시편의 변형·격자무늬와 하단 온도가 실시간으로 변합니다.</p>
+        <h2>실험 조건을 설정하고 장비를 가동하세요</h2>
+        <p>가열 온도, 운전 시간, 격자 간극, 시편 종류를 설정한 뒤 <strong>[실험 시작하기]</strong>를 누르면 실시간 장비 구동과 간섭 무늬 변화가 시작됩니다.</p>
       </div>
 
       <div class="setup-grid">
@@ -280,12 +369,14 @@
     </div>
   </section>
 
-  <!-- STAGE 2: 실시간 3D 장비 구동 -->
+  <!-- =========================================================
+       STAGE 2: 실시간 장비 구동 및 격자무늬 변화 화면
+       ========================================================= -->
   <section id="stage2" class="stage">
     <div class="live-top-bar">
       <div class="progress-wrap">
         <div class="progress-label">
-          <span id="live_status_text">3D 챔버 가열 및 시편 위 모아레 무늬 실시간 관찰 중...</span>
+          <span id="live_status_text">챔버 가열 및 섀도 모아레 간섭 무늬 실시간 관찰 중...</span>
           <span id="live_time_text">0.0 / 20.0 min (0%)</span>
         </div>
         <div class="progress-track">
@@ -309,31 +400,19 @@
 
     <div class="live-grid">
       <div class="card">
-        <h2>
-          <span>3D 유리창 챔버 · 시편 격자무늬 · 하단 온도 패널</span>
-          <span style="font-size:0.78rem; color:#475569; font-weight:600;">드래그로 3D 카메라 회전</span>
-        </h2>
-        <div class="three-viewport" id="three_container">
-          <div class="three-hud" id="three_hud_info">
-            시점: 전면 유리창 관찰 뷰<br/>
-            시편 위 실시간 모아레 무늬 연동 중
-          </div>
-          <div class="three-hud-right">
-            <div class="hud-title">상부 카메라 C 모아레</div>
-            <canvas id="cv_hud_moire" width="120" height="120"></canvas>
-            <div class="hud-sub" id="hud_w_label">W = 0.0000 mm</div>
-          </div>
-        </div>
+        <h2>실시간 장비 챔버 내부 및 시편 격자무늬 변화</h2>
+        <canvas id="cv_live_rig" width="680" height="390"></canvas>
       </div>
-
       <div class="card">
-        <h2>실시간 승온 및 휨 변화 그래프</h2>
-        <canvas class="report-cv" id="cv_live_chart" width="460" height="440"></canvas>
+        <h2>실시간 승온 및 휨 변화 추이</h2>
+        <canvas id="cv_live_chart" width="520" height="390"></canvas>
       </div>
     </div>
   </section>
 
-  <!-- STAGE 3: 최종 결과 리포트 -->
+  <!-- =========================================================
+       STAGE 3: 최종 시뮬레이션 결과 리포트 화면
+       ========================================================= -->
   <section id="stage3" class="stage">
     <div class="live-top-bar">
       <div>
@@ -341,7 +420,7 @@
         <div id="res_subtitle" style="font-size:0.84rem; color:#475569; margin-top:2px;"></div>
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button class="btn outline" id="btn_replay">↺ 3D 구동 다시 재생</button>
+        <button class="btn outline" id="btn_replay">↺ 구동 다시 재생</button>
         <button class="btn secondary" id="btn_csv">시계열 CSV 다운로드</button>
         <button class="btn" id="btn_reset">새 조건으로 실험하기</button>
       </div>
@@ -357,7 +436,7 @@
     <div class="results-grid">
       <div class="chart-box">
         <div class="chart-title"><span>1. 시간에 따른 블록 · 시편 온도 응답</span></div>
-        <canvas class="report-cv" id="cv_res_temp" width="560" height="270"></canvas>
+        <canvas id="cv_res_temp" width="560" height="270"></canvas>
       </div>
 
       <div class="chart-box">
@@ -370,22 +449,22 @@
             <option value="3">위상 Step 3 (270°)</option>
           </select>
         </div>
-        <canvas class="report-cv" id="cv_res_moire" width="560" height="270"></canvas>
+        <canvas id="cv_res_moire" width="560" height="270"></canvas>
       </div>
 
       <div class="chart-box">
-        <div class="chart-title"><span>3. 기준 평면 제거 후 3D 입체 휨 곡면 (드래그 회전 · 고정 ±0.5mm)</span></div>
-        <canvas class="report-cv" id="cv_res_3d" width="560" height="270" style="cursor:grab;"></canvas>
+        <div class="chart-title"><span>3. 기준 평면 제거 후 3D 입체 휨 곡면 (드래그 회전 · 고정 스케일)</span></div>
+        <canvas id="cv_res_3d" width="560" height="270" style="cursor:grab;"></canvas>
       </div>
 
       <div class="chart-box">
         <div class="chart-title"><span>4. 측면 카메라 A·B 가장자리 프로파일 (기준선 보정 δh)</span></div>
-        <canvas class="report-cv" id="cv_res_edge" width="560" height="270"></canvas>
+        <canvas id="cv_res_edge" width="560" height="270"></canvas>
       </div>
 
       <div class="chart-box" style="grid-column: 1 / -1;">
         <div class="chart-title"><span>5. 시편 표면 조건별 섀도 모아레 명암비 비교 (기준 불투명 vs 무처리 투명 vs 백색 무광 코팅)</span></div>
-        <canvas class="report-cv" id="cv_res_compare" width="1120" height="210"></canvas>
+        <canvas id="cv_res_compare" width="1120" height="210"></canvas>
       </div>
     </div>
 
@@ -393,11 +472,9 @@
   </section>
 </main>
 
-<script type="module">
-import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
-
+<script>
 // =========================================================
-// Math & Utility
+// Utility & Math Functions
 // =========================================================
 function viridisColor(t) {
   t = Math.max(0, Math.min(1, t));
@@ -441,7 +518,7 @@ function downloadCSV(filename, text) {
 }
 
 // =========================================================
-// Simulation Model
+// Simulation State & Data Model
 // =========================================================
 var simData = null;
 var animTimer = null;
@@ -471,8 +548,11 @@ function getSetupParams() {
 
 function runSimulationModel(p) {
   var nPts = 160;
-  var tArr = new Float64Array(nPts), refArr = new Float64Array(nPts);
-  var blkArr = new Float64Array(nPts), spcArr = new Float64Array(nPts), wArr = new Float64Array(nPts);
+  var tArr = new Float64Array(nPts);
+  var refArr = new Float64Array(nPts);
+  var blkArr = new Float64Array(nPts);
+  var spcArr = new Float64Array(nPts);
+  var wArr = new Float64Array(nPts);
 
   var dtSec = (p.dur / (nPts - 1)) * 60.0;
   var gain = p.liftOff ? (p.ch3Comp ? 0.90 : 0.82) : 0.966;
@@ -482,7 +562,8 @@ function runSimulationModel(p) {
   for (var i = 1; i < nPts; i++) {
     var tm = (p.dur * i) / (nPts - 1);
     var rT = Math.min(25.0 + p.ramp * tm, p.targetT);
-    tArr[i] = tm; refArr[i] = rT;
+    tArr[i] = tm;
+    refArr[i] = rT;
     var cmd = Math.max(25.0, Math.min(p.limitT, p.ch3Comp ? rT + offset + 0.65 * (rT - spcArr[i - 1]) : rT + offset));
     blkArr[i] = blkArr[i - 1] + (cmd - blkArr[i - 1]) * (1 - Math.exp(-dtSec / 140.0));
     spcArr[i] = spcArr[i - 1] + ((25.0 + gain * (blkArr[i] - 25.0)) - spcArr[i - 1]) * (1 - Math.exp(-dtSec / (p.liftOff ? 115.0 : 75.0)));
@@ -492,12 +573,14 @@ function runSimulationModel(p) {
   var gN = 73;
   var X = new Float64Array(gN * gN), Y = new Float64Array(gN * gN), Zraw = new Float64Array(gN * gN);
   var finalW = wArr[nPts - 1];
-  var tx = 0.002 + 0.0006 * p.tcForce, ty = 0.0015 + 0.0008 * p.tcForce;
+  var tx = 0.002 + 0.0006 * p.tcForce;
+  var ty = 0.0015 + 0.0008 * p.tcForce;
 
   for (var j = 0; j < gN; j++) {
     var y = -15.0 + (30.0 * j) / (gN - 1);
     for (var i = 0; i < gN; i++) {
-      var x = -15.0 + (30.0 * i) / (gN - 1), idx = j * gN + i;
+      var x = -15.0 + (30.0 * i) / (gN - 1);
+      var idx = j * gN + i;
       X[idx] = x; Y[idx] = y;
       Zraw[idx] = finalW * ((x * x + y * y) / 450.0 - 0.5) + tx * x + ty * y;
     }
@@ -507,7 +590,8 @@ function runSimulationModel(p) {
   var edgeA = new Float64Array(gN), edgeB = new Float64Array(gN);
   var minA = Infinity, maxA = -Infinity, minB = Infinity, maxB = -Infinity;
   for (var k = 0; k < gN; k++) {
-    var va = Zraw[k] * 1000.0, vb = Zraw[k * gN + (gN - 1)] * 1000.0;
+    var va = Zraw[k] * 1000.0;
+    var vb = Zraw[k * gN + (gN - 1)] * 1000.0;
     edgeA[k] = va; edgeB[k] = vb;
     if (va < minA) minA = va; if (va > maxA) maxA = va;
     if (vb < minB) minB = vb; if (vb > maxB) maxB = vb;
@@ -522,329 +606,26 @@ function runSimulationModel(p) {
   }
 
   return {
-    params: p, nPts: nPts, tArr: tArr, refArr: refArr, blkArr: blkArr, spcArr: spcArr, wArr: wArr,
-    gN: gN, X: X, Y: Y, Zraw: Zraw, Zcorr: pl.Zcorr, W: pl.W,
-    edgeA: edgeA, edgeB: edgeB, dhA: dhA, dhB: dhB, rawA: maxA - minA, rawB: maxB - minB,
+    params: p,
+    nPts: nPts,
+    tArr: tArr,
+    refArr: refArr,
+    blkArr: blkArr,
+    spcArr: spcArr,
+    wArr: wArr,
+    gN: gN,
+    X: X, Y: Y, Zraw: Zraw,
+    Zcorr: pl.Zcorr,
+    W: pl.W,
+    edgeA: edgeA, edgeB: edgeB,
+    dhA: dhA, dhB: dhB,
+    rawA: maxA - minA, rawB: maxB - minB,
     csvText: csvRows.join("\n")
   };
 }
 
 // =========================================================
-// Three.js Real 3D Enclosure Scene
-// =========================================================
-var container3D = document.getElementById("three_container");
-var scene = new THREE.Scene();
-scene.background = new THREE.Color(0xdbe2ea);
-
-var camera3D = new THREE.PerspectiveCamera(36, container3D.clientWidth / 440, 0.1, 100);
-camera3D.position.set(0.5, 2.2, 8.8);
-camera3D.lookAt(0, 0.35, 0);
-
-var renderer3D = new THREE.WebGLRenderer({ antialias: true });
-renderer3D.setSize(container3D.clientWidth || 720, 440);
-renderer3D.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-renderer3D.shadowMap.enabled = true;
-renderer3D.shadowMap.type = THREE.PCFSoftShadowMap;
-renderer3D.toneMapping = THREE.ACESFilmicToneMapping;
-renderer3D.toneMappingExposure = 1.05;
-container3D.appendChild(renderer3D.domElement);
-
-// Studio / Lab Lighting
-var hemiLight = new THREE.HemisphereLight(0xffffff, 0x64748b, 1.15);
-hemiLight.position.set(0, 10, 0);
-scene.add(hemiLight);
-
-var dirLight = new THREE.DirectionalLight(0xffffff, 1.6);
-dirLight.position.set(4.5, 8.5, 6.0);
-dirLight.castShadow = true;
-scene.add(dirLight);
-
-var fillLight = new THREE.DirectionalLight(0xe2e8f0, 0.7);
-fillLight.position.set(-5.0, 3.0, 4.0);
-scene.add(fillLight);
-
-var rigGroup = new THREE.Group();
-scene.add(rigGroup);
-
-// Lab table surface
-var benchMesh = new THREE.Mesh(
-  new THREE.BoxGeometry(16, 0.2, 8),
-  new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.75, metalness: 0.05 })
-);
-benchMesh.position.set(0, -2.05, -0.5);
-rigGroup.add(benchMesh);
-
-// Lower control cabinet (matches photo lower chassis)
-var steelMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.78, roughness: 0.28 });
-var darkChassisMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.45, roughness: 0.55 });
-
-var lowerCabinet = new THREE.Mesh(new THREE.BoxGeometry(4.4, 1.35, 3.1), darkChassisMat);
-lowerCabinet.position.set(0, -1.28, 0);
-lowerCabinet.castShadow = true;
-lowerCabinet.receiveShadow = true;
-rigGroup.add(lowerCabinet);
-
-// Power switch & E-Stop button on front lower cabinet
-var swMesh = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.34, 0.12), new THREE.MeshStandardMaterial({ color: 0x0f172a }));
-swMesh.position.set(-1.65, -1.28, 1.58);
-rigGroup.add(swMesh);
-
-var estopYellow = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.08, 24), new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.4 }));
-estopYellow.rotation.x = Math.PI / 2;
-estopYellow.position.set(1.52, -1.28, 1.58);
-rigGroup.add(estopYellow);
-
-var estopRed = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.14, 24), new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.35 }));
-estopRed.rotation.x = Math.PI / 2;
-estopRed.position.set(1.52, -1.28, 1.62);
-rigGroup.add(estopRed);
-
-// Digital LCD temperature display canvas on front lower panel
-var lcdCanvas = document.createElement("canvas");
-lcdCanvas.width = 256; lcdCanvas.height = 128;
-var lcdCtx = lcdCanvas.getContext("2d");
-var lcdTex = new THREE.CanvasTexture(lcdCanvas);
-var lcdScreen = new THREE.Mesh(
-  new THREE.PlaneGeometry(1.38, 0.68),
-  new THREE.MeshBasicMaterial({ map: lcdTex })
-);
-lcdScreen.position.set(-0.05, -1.28, 1.56);
-rigGroup.add(lcdScreen);
-
-function updateLCDTexture(blk, spc, wMm) {
-  lcdCtx.fillStyle = "#062033";
-  lcdCtx.fillRect(0, 0, 256, 128);
-  lcdCtx.strokeStyle = "#38bdf8";
-  lcdCtx.lineWidth = 4;
-  lcdCtx.strokeRect(4, 4, 248, 120);
-
-  lcdCtx.fillStyle = "#7dd3fc";
-  lcdCtx.font = "bold 20px monospace";
-  lcdCtx.fillText("BLK (CH1)   SPC (CH3)", 16, 34);
-
-  lcdCtx.fillStyle = "#fde047";
-  lcdCtx.font = "bold 34px monospace";
-  lcdCtx.fillText(blk.toFixed(0).padStart(3, " ") + "°C", 16, 76);
-
-  lcdCtx.fillStyle = "#4ade80";
-  lcdCtx.fillText(spc.toFixed(0).padStart(3, " ") + "°C", 142, 76);
-
-  lcdCtx.fillStyle = "#e2e8f0";
-  lcdCtx.font = "bold 18px monospace";
-  lcdCtx.fillText("WARPAGE W: " + wMm.toFixed(3) + " mm", 16, 110);
-  lcdTex.needsUpdate = true;
-}
-
-// Upper Chamber Enclosure (Back, Left, Right, Top, Bottom inner deck)
-var backWall = new THREE.Mesh(new THREE.BoxGeometry(4.2, 3.15, 0.14), steelMat);
-backWall.position.set(0, 0.96, -1.42);
-rigGroup.add(backWall);
-
-var leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.14, 3.15, 2.95), steelMat);
-leftWall.position.set(-2.03, 0.96, 0);
-rigGroup.add(leftWall);
-
-var rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.14, 3.15, 2.95), steelMat);
-rightWall.position.set(2.03, 0.96, 0);
-rigGroup.add(rightWall);
-
-var topRoof = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.14, 2.95), steelMat);
-topRoof.position.set(0, 2.48, 0);
-rigGroup.add(topRoof);
-
-// Top cable / camera C housing on roof
-var topCamHousing = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.32, 0.75, 24), darkChassisMat);
-topCamHousing.position.set(0, 1.85, -0.15);
-rigGroup.add(topCamHousing);
-
-// Light cream/wood base plate inside chamber (visible in photo!)
-var innerDeck = new THREE.Mesh(
-  new THREE.BoxGeometry(3.35, 0.16, 2.2),
-  new THREE.MeshStandardMaterial({ color: 0xe6d5b8, roughness: 0.7, metalness: 0.05 })
-);
-innerDeck.position.set(0, -0.45, 0);
-rigGroup.add(innerDeck);
-
-// Heater Block + Parallel Rails inside chamber
-var heaterMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.7, roughness: 0.35 });
-var heaterBlock = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.42, 1.25), heaterMat);
-heaterBlock.position.set(0, -0.15, 0);
-rigGroup.add(heaterBlock);
-
-var railMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.85, roughness: 0.25 });
-var railLeft = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.14, 1.35), railMat);
-railLeft.position.set(-0.42, 0.12, 0);
-rigGroup.add(railLeft);
-var railRight = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.14, 1.35), railMat);
-railRight.position.set(0.42, 0.12, 0);
-rigGroup.add(railRight);
-
-// Ronchi Grating Frame above specimen
-var gratingGroup = new THREE.Group();
-gratingGroup.position.set(0, 0.75, 0);
-var frameBarFront = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.08, 0.08), heaterMat);
-frameBarFront.position.set(0, 0, 0.68);
-var frameBarBack = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.08, 0.08), heaterMat);
-frameBarBack.position.set(0, 0, -0.68);
-var frameBarL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 1.44), heaterMat);
-frameBarL.position.set(-0.68, 0, 0);
-var frameBarR = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 1.44), heaterMat);
-frameBarR.position.set(0.68, 0, 0);
-gratingGroup.add(frameBarFront, frameBarBack, frameBarL, frameBarR);
-for (var gx = -0.58; gx <= 0.58; gx += 0.08) {
-  var bar = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.03, 1.32), darkChassisMat);
-  bar.position.set(gx, 0, 0);
-  gratingGroup.add(bar);
-}
-rigGroup.add(gratingGroup);
-
-// Warping 3D Specimen Mesh with Live Shadow Moire Texture on top!
-var specSegs = 28;
-var specGeo = new THREE.PlaneGeometry(1.25, 1.25, specSegs, specSegs);
-specGeo.rotateX(-Math.PI / 2);
-var moireTexCanvas = document.createElement("canvas");
-moireTexCanvas.width = 160; moireTexCanvas.height = 160;
-var moireTexCtx = moireTexCanvas.getContext("2d");
-var moireTexture = new THREE.CanvasTexture(moireTexCanvas);
-var specMat = new THREE.MeshStandardMaterial({
-  map: moireTexture,
-  roughness: 0.4,
-  metalness: 0.15,
-  side: THREE.DoubleSide
-});
-var specimenMesh = new THREE.Mesh(specGeo, specMat);
-specimenMesh.position.set(0, 0.24, 0);
-rigGroup.add(specimenMesh);
-
-// Front Door Frame + Transparent Glass Window
-var doorFrameGroup = new THREE.Group();
-doorFrameGroup.position.set(0, 0.96, 1.44);
-
-var topBar = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.26, 0.12), steelMat);
-topBar.position.set(0, 1.44, 0);
-var botBar = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.26, 0.12), steelMat);
-botBar.position.set(0, -1.44, 0);
-var leftBar = new THREE.Mesh(new THREE.BoxGeometry(0.28, 2.62, 0.12), steelMat);
-leftBar.position.set(-1.96, 0, 0);
-var rightBar = new THREE.Mesh(new THREE.BoxGeometry(0.28, 2.62, 0.12), steelMat);
-rightBar.position.set(1.96, 0, 0);
-
-// Rubber gasket inner trim
-var gasketMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.85, metalness: 0.1 });
-var gTop = new THREE.Mesh(new THREE.BoxGeometry(3.45, 0.08, 0.14), gasketMat); gTop.position.set(0, 1.26, 0.01);
-var gBot = new THREE.Mesh(new THREE.BoxGeometry(3.45, 0.08, 0.14), gasketMat); gBot.position.set(0, -1.26, 0.01);
-var gL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.44, 0.14), gasketMat); gL.position.set(-1.68, 0, 0.01);
-var gR = new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.44, 0.14), gasketMat); gR.position.set(1.68, 0, 0.01);
-
-// Door latch on right edge
-var latch = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.55, 0.18), steelMat);
-latch.position.set(2.12, -0.1, 0.03);
-
-// Transparent Glass Pane
-var glassMat = new THREE.MeshPhysicalMaterial({
-  color: 0xe0f2fe,
-  transparent: true,
-  opacity: 0.18,
-  roughness: 0.08,
-  metalness: 0.05,
-  reflectivity: 0.9,
-  depthWrite: false
-});
-var glassPane = new THREE.Mesh(new THREE.PlaneGeometry(3.32, 2.44), glassMat);
-glassPane.position.set(0, 0, 0.01);
-
-doorFrameGroup.add(topBar, botBar, leftBar, rightBar, gTop, gBot, gL, gR, latch, glassPane);
-rigGroup.add(doorFrameGroup);
-
-function updateMoireTextureOnSpecimen(curW, phaseStep, specType) {
-  var N = 160;
-  var img = moireTexCtx.createImageData(N, N);
-  var contrast = specType === "transparent" ? 0.24 : (specType === "coated" ? 0.88 : 0.96);
-  var offset = specType === "transparent" ? 0.68 : 0.50;
-  var ghost = specType === "transparent" ? 0.09 : 0.0;
-
-  for (var j = 0; j < N; j++) {
-    var y = -15.0 + (30.0 * j) / (N - 1);
-    for (var i = 0; i < N; i++) {
-      var x = -15.0 + (30.0 * i) / (N - 1);
-      var zMm = curW * ((x * x + y * y) / 450.0 - 0.5);
-      var ph = (2 * Math.PI / 0.25) * zMm + 0.5 * Math.PI * phaseStep;
-      var ph2 = (2 * Math.PI / 0.25) * (zMm - 0.6) + 0.5 * Math.PI * phaseStep;
-      var val = Math.max(0, Math.min(1, offset + 0.5 * contrast * Math.cos(ph) + ghost * Math.cos(ph2)));
-      var g = Math.round(255 * val);
-      var p = (j * N + i) * 4;
-      if (specType === "transparent") {
-        img.data[p] = g;
-        img.data[p + 1] = Math.min(255, g + 20);
-        img.data[p + 2] = 255;
-      } else {
-        img.data[p] = g;
-        img.data[p + 1] = g;
-        img.data[p + 2] = g;
-      }
-      img.data[p + 3] = 255;
-    }
-  }
-  moireTexCtx.putImageData(img, 0, 0);
-  moireTexture.needsUpdate = true;
-
-  // Also mirror into HUD top-right preview canvas
-  var hudCv = document.getElementById("cv_hud_moire");
-  var hudCtx = hudCv.getContext("2d");
-  hudCtx.drawImage(moireTexCanvas, 0, 0, hudCv.width, hudCv.height);
-}
-
-function update3DSceneState(blkTemp, spcTemp, curW, gap, specType, phaseStep) {
-  // 1. Deform specimen mesh vertices to show dish-like thermal warpage
-  var pos = specGeo.attributes.position;
-  var amp = curW * 0.28;
-  for (var k = 0; k < pos.count; k++) {
-    var vx = pos.getX(k);
-    var vz = pos.getZ(k);
-    var nx = vx / 0.625;
-    var nz = vz / 0.625;
-    var yLift = amp * 0.5 * (nx * nx + nz * nz);
-    pos.setY(k, yLift);
-  }
-  pos.needsUpdate = true;
-  specGeo.computeVertexNormals();
-
-  // 2. Grating height
-  gratingGroup.position.y = 0.34 + gap * 0.14;
-
-  // 3. Heater tint with temperature
-  var tRatio = Math.min(1, Math.max(0, (blkTemp - 25) / 295));
-  heaterMat.color.setRGB(0.58 + 0.38 * tRatio, 0.64 - 0.38 * tRatio, 0.72 - 0.45 * tRatio);
-
-  // 4. Update LCD & Specimen Moire texture
-  updateLCDTexture(blkTemp, spcTemp, curW);
-  updateMoireTextureOnSpecimen(curW, phaseStep, specType);
-
-  document.getElementById("hud_w_label").textContent = "W = " + curW.toFixed(4) + " mm";
-  document.getElementById("three_hud_info").innerHTML =
-    "시편 온도: <strong>" + spcTemp.toFixed(1) + " °C</strong> · 블록: <strong>" + blkTemp.toFixed(1) + " °C</strong><br/>" +
-    "순수 휨 W: <strong>" + curW.toFixed(4) + " mm</strong> · 위상 Step " + phaseStep;
-
-  renderer3D.render(scene, camera3D);
-}
-
-// Mouse drag rotation for 3D enclosure
-var isDragging3DRig = false, prevMouseX = 0, rigAngleY = 0.08;
-container3D.addEventListener("mousedown", function(e) {
-  isDragging3DRig = true;
-  prevMouseX = e.clientX;
-});
-window.addEventListener("mouseup", function() { isDragging3DRig = false; });
-window.addEventListener("mousemove", function(e) {
-  if (!isDragging3DRig) return;
-  rigAngleY = Math.max(-0.75, Math.min(0.75, rigAngleY + (e.clientX - prevMouseX) * 0.008));
-  prevMouseX = e.clientX;
-  rigGroup.rotation.y = rigAngleY;
-  renderer3D.render(scene, camera3D);
-});
-
-// =========================================================
-// Stage Navigation & Setup Binding
+// Stage Navigation
 // =========================================================
 function goStage(num) {
   [1, 2, 3].forEach(function(n) {
@@ -854,15 +635,11 @@ function goStage(num) {
     if (n === num) pill.classList.add("active");
     else if (n < num) pill.classList.add("done");
   });
-  if (num === 2) {
-    var w = container3D.clientWidth || 720;
-    camera3D.aspect = w / 440;
-    camera3D.updateProjectionMatrix();
-    renderer3D.setSize(w, 440);
-    renderer3D.render(scene, camera3D);
-  }
 }
 
+// =========================================================
+// Setup Controls Binding
+// =========================================================
 function syncSetupLabels() {
   var p = getSetupParams();
   document.getElementById("lbl_target").textContent = p.targetT + " °C";
@@ -897,7 +674,7 @@ document.getElementById("in_mode").addEventListener("change", function() {
 });
 
 // =========================================================
-// 2D Chart Drawing Helpers (Live Chart & Stage 3 Report)
+// Drawing Helpers
 // =========================================================
 function drawLineChart(canvasId, xArr, seriesList, maxIdx) {
   var cv = document.getElementById(canvasId), ctx = cv.getContext("2d"), W = cv.width, H = cv.height;
@@ -967,6 +744,145 @@ function drawMoireCanvas(canvasId, Zraw, gN, phaseStep, specType) {
   ctx.strokeStyle = "#334155"; ctx.strokeRect(ox, oy, box, box);
 }
 
+// =========================================================
+// Stage 2: Live Rig + Fringe Animation Renderer
+// =========================================================
+function renderLiveFrame(idx) {
+  var d = simData;
+  var tm = d.tArr[idx], blk = d.blkArr[idx], spc = d.spcArr[idx], curW = d.wArr[idx];
+  var pct = Math.round((idx / (d.nPts - 1)) * 100);
+
+  document.getElementById("live_time_text").textContent = tm.toFixed(1) + " / " + d.params.dur.toFixed(1) + " min (" + pct + "%)";
+  document.getElementById("live_progress").style.width = pct + "%";
+  document.getElementById("live_kpi_t").textContent = tm.toFixed(1) + " min";
+  document.getElementById("live_kpi_blk").textContent = blk.toFixed(1) + " °C";
+  document.getElementById("live_kpi_spc").textContent = spc.toFixed(1) + " °C";
+  document.getElementById("live_kpi_w").textContent = curW.toFixed(4) + " mm";
+
+  // Left Canvas: Chamber Cross-section (Left) + Live Top Moire Fringe (Right)
+  var cv = document.getElementById("cv_live_rig"), ctx = cv.getContext("2d");
+  ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, cv.width, cv.height);
+
+  // 1) Chamber view (x: 15 ~ 390)
+  ctx.strokeStyle = "#475569"; ctx.lineWidth = 2;
+  ctx.strokeRect(30, 52, 340, 295);
+  ctx.fillStyle = "#0f172a"; ctx.font = "bold 12px sans-serif";
+  ctx.fillText("챔버 내부 단면 (가열 및 시편 휨 거동)", 34, 38);
+
+  // Top Camera C & 45 deg LED
+  ctx.fillStyle = "#1d4ed8"; ctx.fillRect(182, 18, 36, 34);
+  ctx.fillStyle = "#fff"; ctx.font = "bold 11px sans-serif"; ctx.fillText("C", 196, 39);
+  ctx.fillStyle = "#f59e0b"; ctx.beginPath(); ctx.moveTo(85, 65); ctx.lineTo(105, 55); ctx.lineTo(115, 72); ctx.lineTo(95, 82); ctx.closePath(); ctx.fill();
+
+  // Light cone
+  ctx.fillStyle = "rgba(253, 224, 71, 0.16)";
+  ctx.beginPath(); ctx.moveTo(105, 76); ctx.lineTo(115, 225); ctx.lineTo(285, 225); ctx.lineTo(115, 76); ctx.fill();
+
+  // Ronchi Grating
+  var gratY = 175 - (d.params.gap - 3.0) * 10;
+  ctx.fillStyle = "#334155";
+  for (var gx = 105; gx <= 290; gx += 14) ctx.fillRect(gx, gratY, 7, 5);
+  ctx.fillStyle = "#475569"; ctx.font = "11px sans-serif";
+  ctx.fillText("Ronchi 격자 (간극 " + d.params.gap.toFixed(1) + "mm)", 230, gratY - 6);
+
+  // Insulation & Heater Block (glows red as temp rises)
+  var heatRatio = Math.min(1, Math.max(0, (blk - 25) / 295));
+  ctx.fillStyle = "#d97706"; ctx.fillRect(110, 305, 180, 24); // Insulation
+  ctx.fillStyle = "rgb(" + Math.round(148 + 95 * heatRatio) + "," + Math.round(163 - 105 * heatRatio) + "," + Math.round(184 - 125 * heatRatio) + ")";
+  ctx.fillRect(120, 260, 160, 45);
+  ctx.fillStyle = "#fff"; ctx.font = "bold 11px sans-serif";
+  ctx.fillText("가열 블록 " + blk.toFixed(0) + "°C", 155, 287);
+
+  // SUS304 Parallel Supports
+  ctx.fillStyle = "#475569";
+  ctx.fillRect(138, 240, 12, 20);
+  ctx.fillRect(250, 240, 12, 20);
+
+  // Warping Si/Cu Specimen (bends upward at edges proportional to curW)
+  var bendPx = curW * 24.0;
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = d.params.specType === "transparent" ? "#0284c7" : "#0f172a";
+  ctx.beginPath();
+  for (var s = 0; s <= 40; s++) {
+    var u = (s - 20) / 20;
+    var sx = 200 + u * 85;
+    var sy = 238 - bendPx * (u * u - 0.35);
+    if (s === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+  }
+  ctx.stroke();
+
+  // Side Cameras A & B indicators
+  ctx.fillStyle = "#0f766e"; ctx.fillRect(374, 224, 26, 22);
+  ctx.fillStyle = "#fff"; ctx.font = "bold 10px sans-serif"; ctx.fillText("B", 383, 239);
+
+  // 2) Live Top Shadow Moire Pattern (x: 415 ~ 660)
+  var phaseStep = Math.floor(idx / 12) % 4;
+  ctx.fillStyle = "#0f172a"; ctx.font = "bold 12px sans-serif";
+  ctx.fillText("상부 시편 격자무늬 변화 (Step " + phaseStep + ")", 420, 38);
+
+  var mN = 65, box = 225, ox = 425, oy = 68;
+  var contrast = d.params.specType === "transparent" ? 0.22 : (d.params.specType === "coated" ? 0.86 : 0.94);
+  var offset = d.params.specType === "transparent" ? 0.68 : 0.50;
+  var ghost = d.params.specType === "transparent" ? 0.09 : 0.0;
+  var img = ctx.createImageData(mN, mN);
+  for (var j = 0; j < mN; j++) {
+    var y = -15.0 + (30.0 * j) / (mN - 1);
+    for (var i = 0; i < mN; i++) {
+      var x = -15.0 + (30.0 * i) / (mN - 1);
+      var z = curW * ((x * x + y * y) / 450.0 - 0.5);
+      var ph = (2 * Math.PI / 0.25) * z + 0.5 * Math.PI * phaseStep;
+      var ph2 = (2 * Math.PI / 0.25) * (z - 0.6) + 0.5 * Math.PI * phaseStep;
+      var val = Math.max(0, Math.min(1, offset + 0.5 * contrast * Math.cos(ph) + ghost * Math.cos(ph2)));
+      var g = Math.round(255 * val), p = (j * mN + i) * 4;
+      img.data[p] = g; img.data[p + 1] = g; img.data[p + 2] = g; img.data[p + 3] = 255;
+    }
+  }
+  var off = document.createElement("canvas"); off.width = mN; off.height = mN;
+  off.getContext("2d").putImageData(img, 0, 0);
+  ctx.drawImage(off, ox, oy, box, box);
+  ctx.strokeStyle = "#334155"; ctx.strokeRect(ox, oy, box, box);
+
+  ctx.fillStyle = "#475569"; ctx.font = "11px sans-serif";
+  ctx.fillText("온도가 오를수록 동심원 무늬가 촘촘해집니다.", 425, 315);
+  ctx.fillText("현재 최대 휨: " + curW.toFixed(4) + " mm", 425, 334);
+
+  // Right Canvas: Live Temperature & Warpage Chart
+  drawLineChart("cv_live_chart", d.tArr, [
+    { data: d.refArr, color: "#475569", dash: [5, 4], label: "목표 온도 (°C)" },
+    { data: d.blkArr, color: "#dc2626", dash: [], label: "가열 블록 CH1 (°C)" },
+    { data: d.spcArr, color: "#1d4ed8", dash: [], label: "시편 온도 CH3 (°C)" }
+  ], idx);
+}
+
+function startLivePlayback() {
+  if (animTimer) clearInterval(animTimer);
+  animIdx = 0;
+  animPaused = false;
+  document.getElementById("btn_pause").textContent = "일시정지";
+  goStage(2);
+  renderLiveFrame(0);
+
+  animTimer = setInterval(function() {
+    if (animPaused) return;
+    animIdx += animSpeed;
+    if (animIdx >= simData.nPts - 1) {
+      animIdx = simData.nPts - 1;
+      renderLiveFrame(animIdx);
+      clearInterval(animTimer);
+      animTimer = null;
+      setTimeout(function() {
+        renderFinalResults();
+        goStage(3);
+      }, 450);
+    } else {
+      renderLiveFrame(animIdx);
+    }
+  }, 45);
+}
+
+// =========================================================
+// Stage 3: Final Results Renderer
+// =========================================================
 function draw3DFixedSurface(canvasId, X, Y, Z, nx, ny, Wval) {
   var cv = document.getElementById(canvasId), ctx = cv.getContext("2d"), W = cv.width, H = cv.height;
   ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, H);
@@ -1009,60 +925,10 @@ function draw3DFixedSurface(canvasId, X, Y, Z, nx, ny, Wval) {
   ctx.fillText("순수 휨 W = " + Wval.toFixed(4) + " mm (고정 ±0.5mm · 마우스 드래그 회전)", 14, 18);
 }
 
-// =========================================================
-// Live & Report Loop
-// =========================================================
-function renderLiveFrame(idx) {
-  var d = simData;
-  var tm = d.tArr[idx], blk = d.blkArr[idx], spc = d.spcArr[idx], curW = d.wArr[idx];
-  var pct = Math.round((idx / (d.nPts - 1)) * 100);
-
-  document.getElementById("live_time_text").textContent = tm.toFixed(1) + " / " + d.params.dur.toFixed(1) + " min (" + pct + "%)";
-  document.getElementById("live_progress").style.width = pct + "%";
-  document.getElementById("live_kpi_t").textContent = tm.toFixed(1) + " min";
-  document.getElementById("live_kpi_blk").textContent = blk.toFixed(1) + " °C";
-  document.getElementById("live_kpi_spc").textContent = spc.toFixed(1) + " °C";
-  document.getElementById("live_kpi_w").textContent = curW.toFixed(4) + " mm";
-
-  var phaseStep = Math.floor(idx / 12) % 4;
-  update3DSceneState(blk, spc, curW, d.params.gap, d.params.specType, phaseStep);
-
-  drawLineChart("cv_live_chart", d.tArr, [
-    { data: d.refArr, color: "#475569", dash: [5, 4], label: "목표 온도 (°C)" },
-    { data: d.blkArr, color: "#dc2626", dash: [], label: "가열 블록 CH1 (°C)" },
-    { data: d.spcArr, color: "#1d4ed8", dash: [], label: "시편 온도 CH3 (°C)" }
-  ], idx);
-}
-
-function startLivePlayback() {
-  if (animTimer) clearInterval(animTimer);
-  animIdx = 0;
-  animPaused = false;
-  document.getElementById("btn_pause").textContent = "일시정지";
-  goStage(2);
-  renderLiveFrame(0);
-
-  animTimer = setInterval(function() {
-    if (animPaused) return;
-    animIdx += animSpeed;
-    if (animIdx >= simData.nPts - 1) {
-      animIdx = simData.nPts - 1;
-      renderLiveFrame(animIdx);
-      clearInterval(animTimer);
-      animTimer = null;
-      setTimeout(function() {
-        renderFinalResults();
-        goStage(3);
-      }, 450);
-    } else {
-      renderLiveFrame(animIdx);
-    }
-  }, 45);
-}
-
 function renderFinalResults() {
   var d = simData;
-  var finalBlk = d.blkArr[d.nPts - 1], finalSpc = d.spcArr[d.nPts - 1];
+  var finalBlk = d.blkArr[d.nPts - 1];
+  var finalSpc = d.spcArr[d.nPts - 1];
   var specNames = { opaque: "기준 불투명 시편", transparent: "무처리 투명 시편", coated: "투명 시편 + 백색 무광 코팅" };
 
   document.getElementById("res_subtitle").textContent =
@@ -1090,6 +956,7 @@ function renderFinalResults() {
     { data: d.edgeB, color: "#d97706", dash: [5, 4], label: "카메라 B(+X) 보정 δh = " + d.dhB.toFixed(0) + " μm" }
   ]);
 
+  // 5. Contrast Comparison across 3 specimen types
   var cvC = document.getElementById("cv_res_compare"), ctxC = cvC.getContext("2d");
   ctxC.fillStyle = "#ffffff"; ctxC.fillRect(0, 0, cvC.width, cvC.height);
   var modes = [
@@ -1135,34 +1002,60 @@ document.getElementById("btn_start").addEventListener("click", function() {
   simData = runSimulationModel(getSetupParams());
   startLivePlayback();
 });
+
 document.getElementById("btn_pause").addEventListener("click", function() {
   animPaused = !animPaused;
   this.textContent = animPaused ? "계속 재생" : "일시정지";
 });
+
 document.getElementById("btn_speed").addEventListener("click", function() {
   animSpeed = animSpeed === 1 ? 2 : (animSpeed === 2 ? 4 : 1);
   this.textContent = "배속: " + animSpeed + "x";
 });
+
 document.getElementById("btn_skip").addEventListener("click", function() {
   if (animTimer) { clearInterval(animTimer); animTimer = null; }
   renderFinalResults();
   goStage(3);
 });
+
 document.getElementById("btn_back1").addEventListener("click", function() {
   if (animTimer) { clearInterval(animTimer); animTimer = null; }
   goStage(1);
 });
-document.getElementById("btn_replay").addEventListener("click", function() { startLivePlayback(); });
-document.getElementById("btn_reset").addEventListener("click", function() { goStage(1); });
+
+document.getElementById("btn_replay").addEventListener("click", function() {
+  startLivePlayback();
+});
+
+document.getElementById("btn_reset").addEventListener("click", function() {
+  goStage(1);
+});
+
 document.getElementById("btn_csv").addEventListener("click", function() {
   if (simData) downloadCSV("warpage_simulation_timeseries.csv", simData.csvText);
 });
-document.getElementById("res_phase").addEventListener("change", function() { if (simData) renderFinalResults(); });
 
-document.getElementById("pill_1").addEventListener("click", function() { if (animTimer) { clearInterval(animTimer); animTimer = null; } goStage(1); });
-document.getElementById("pill_2").addEventListener("click", function() { if (!simData) simData = runSimulationModel(getSetupParams()); startLivePlayback(); });
-document.getElementById("pill_3").addEventListener("click", function() { if (animTimer) { clearInterval(animTimer); animTimer = null; } if (!simData) simData = runSimulationModel(getSetupParams()); renderFinalResults(); goStage(3); });
+document.getElementById("res_phase").addEventListener("change", function() {
+  if (simData) renderFinalResults();
+});
 
+document.getElementById("pill_1").addEventListener("click", function() {
+  if (animTimer) { clearInterval(animTimer); animTimer = null; }
+  goStage(1);
+});
+document.getElementById("pill_2").addEventListener("click", function() {
+  if (!simData) simData = runSimulationModel(getSetupParams());
+  startLivePlayback();
+});
+document.getElementById("pill_3").addEventListener("click", function() {
+  if (animTimer) { clearInterval(animTimer); animTimer = null; }
+  if (!simData) simData = runSimulationModel(getSetupParams());
+  renderFinalResults();
+  goStage(3);
+});
+
+// 3D drag rotation on result canvas
 var dragging3D = false, lastX3D = 0, cv3D = document.getElementById("cv_res_3d");
 cv3D.addEventListener("mousedown", function(e) { dragging3D = true; lastX3D = e.clientX; cv3D.style.cursor = "grabbing"; });
 window.addEventListener("mouseup", function() { dragging3D = false; cv3D.style.cursor = "grab"; });
@@ -1174,7 +1067,6 @@ window.addEventListener("mousemove", function(e) {
 });
 
 syncSetupLabels();
-update3DSceneState(25, 25, 0.0, 3.0, "opaque", 0);
 </script>
 </body>
 </html>
