@@ -311,6 +311,9 @@
       <div class="kpi"><div class="k-label">실시간 순수 휨 (W)</div><div class="k-val" id="live_kpi_w">0.0000 mm</div></div>
     </div>
 
+    <section class="card edu" aria-label="실시간 인터록 시험">
+<h2>안전 인터록 모의시험</h2><p>재생 중 버튼을 누르면 그 시점에 이상 신호가 들어갑니다. 차단 후 온도 그래프에서 냉각을 확인하세요.</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn outline" id="trip1">비상정지 누름</button><button class="btn outline" id="trip2">도어 열림 신호</button><button class="btn outline" id="trip3">센서 결측 신호</button><button class="btn outline" id="trip4">과온 신호</button></div><p id="liveSafety" role="status"></p></section>
     <div class="live-grid">
       <div class="card">
         <h2>
@@ -338,7 +341,7 @@
   </section>
 
   <!-- STAGE 3: 최종 결과 리포트 -->
-  <section id="stage3" class="stage"><div class="card edu"><h2 id="resultTitle"></h2><p id="resultLook"></p><p id="interlock" role="status"></p></div>
+  <section id="stage3" class="stage"><div class="card edu"><h2 id="resultTitle"></h2><p id="resultLook"></p><h3>인터록 시험 결과</h3><p id="interlock" role="status"></p><button class="btn outline" id="clearSignal">이상 신호 해소</button> <button class="btn outline" id="coolExtra">추가 냉각 1분</button> <button class="btn outline" id="resetLatch">차단 래치 수동 복귀</button><p id="resetNote" role="status"></p></div>
     <div class="live-top-bar">
       <div>
         <strong style="font-size:1.02rem; color:#0f172a;">시뮬레이션 완료 — 종합 열변형 · 모아레 · 3D 곡면 분석 결과</strong>
@@ -504,17 +507,24 @@ function runSimulationModel(p) {
   var offset = p.liftOff ? (p.ch3Comp ? 10.0 : 2.0) : 5.0;
 
   blkArr[0] = 25.0; spcArr[0] = 25.0; refArr[0] = 25.0; wArr[0] = 0.0;
-  var tripAt=-1, surface=25;
+  var tripAt=-1, cause=0, surface=25;
+  const surfaceArr=new Float64Array(nPts);
+  surfaceArr[0]=25;
+  const injection=p.faultAt ?? 80;
   for (var i = 1; i < nPts; i++) {
     var tm = (p.dur * i) / (nPts - 1);
     var rT = Math.min(25.0 + p.ramp * tm, p.targetT);
     tArr[i] = tm; refArr[i] = rT;
     var cmd = Math.max(25.0, Math.min(p.limitT, p.ch3Comp ? rT + offset + 0.65 * (rT - spcArr[i - 1]) : rT + offset));
-    if(tripAt<0 && ((p.fault && i>=80) || blkArr[i-1]>=p.trip)) tripAt=i;
+    if(tripAt<0 && ((p.fault && i>=injection) || blkArr[i-1]>=p.trip)){
+      tripAt=i;
+      cause=p.fault && i>=injection ? p.fault : 4;
+    }
     if(tripAt>=0) cmd=25;
     blkArr[i] = blkArr[i - 1] + (cmd - blkArr[i - 1]) * (1 - Math.exp(-dtSec / 140.0));
     spcArr[i] = spcArr[i - 1] + ((25.0 + gain * (blkArr[i] - 25.0)) - spcArr[i - 1]) * (1 - Math.exp(-dtSec / (p.liftOff ? 115.0 : 75.0)));
     surface += (25+0.28*(blkArr[i]-25)-surface)*(1-Math.exp(-dtSec/200));
+    surfaceArr[i]=surface;
     wArr[i] = calcWarpage(spcArr[i], p.liftOff,p.factor);
   }
 
@@ -545,13 +555,13 @@ function runSimulationModel(p) {
   var dhA = Math.abs(0.5 * (edgeA[0] + edgeA[gN - 1]) - edgeA[mid]);
   var dhB = Math.abs(0.5 * (edgeB[0] + edgeB[gN - 1]) - edgeB[mid]);
 
-  var csvRows = ["time_min,target_C,block_CH1_C,specimen_CH3_C,warpage_W_mm"];
+  var csvRows = ["time_min,target_C,block_CH1_C,specimen_CH3_C,warpage_W_mm,access_surface_model_C,trip_latched,trip_cause"];
   for (var i = 0; i < nPts; i++) {
-    csvRows.push(tArr[i].toFixed(3) + "," + refArr[i].toFixed(2) + "," + blkArr[i].toFixed(2) + "," + spcArr[i].toFixed(2) + "," + wArr[i].toFixed(5));
+    csvRows.push(tArr[i].toFixed(3) + "," + refArr[i].toFixed(2) + "," + blkArr[i].toFixed(2) + "," + spcArr[i].toFixed(2) + "," + wArr[i].toFixed(5) + "," + surfaceArr[i].toFixed(2) + "," + (tripAt>=0 && i>=tripAt ? "1,"+faultNames[cause] : "0,"));
   }
 
   return {
-    tripAt, surface, params: p, nPts: nPts, tArr: tArr, refArr: refArr, blkArr: blkArr, spcArr: spcArr, wArr: wArr,
+    tripAt, cause, surfaceArr, surface, params: p, nPts: nPts, tArr: tArr, refArr: refArr, blkArr: blkArr, spcArr: spcArr, wArr: wArr,
     gN: gN, X: X, Y: Y, Zraw: Zraw, Zcorr: pl.Zcorr, W: pl.W,
     edgeA: edgeA, edgeB: edgeB, dhA: dhA, dhB: dhB, rawA: maxA - minA, rawB: maxB - minB,
     csvText: csvRows.join("\n")
@@ -1088,9 +1098,48 @@ function draw3DFixedSurface(canvasId, X, Y, Z, nx, ny, Wval) {
 // =========================================================
 // Live & Report Loop
 // =========================================================
+const faultNames=["정상","비상정지","도어 열림","센서 결측","독립 과온"];
+function coolEnough(d,i){return Math.max(d.blkArr[i],d.surfaceArr[i])<=45;}
+function updateResultSafety(){
+ const d=simData, end=d.nPts-1, tripped=d.tripAt>=0;
+ const block=d.coolBlock ?? d.blkArr[end], wall=d.coolWall ?? d.surface;
+ const safe=Math.max(block,wall)<=45, valid=d.cause!==3 || d.cleared;
+ el('interlock').textContent=(tripped ? faultNames[d.cause]+' · '+d.tArr[d.tripAt].toFixed(2)+'분 차단 · 히터 출력 0' : '정상 운전 · 차단 이력 없음')+
+ ' ｜ 관찰 종료 후 '+(d.extraMin || 0)+'분 · 블록 '+block.toFixed(1)+' °C · 접근면 추정 '+wall.toFixed(1)+' °C ｜ 도어 '+(safe && valid?'해제 가능':'잠금');
+ el('coolExtra').disabled=!tripped || safe;
+ el('clearSignal').disabled=!tripped || !!d.cleared;
+ el('resetLatch').disabled=!tripped || !d.cleared || !safe || !!d.reset;
+ el('resetNote').textContent=!tripped?'':d.reset?'래치 복귀 완료 · 히터 정지. 새 실험에서 다시 시작하세요.':!d.cleared?'차단 유지 · 원인 신호를 해소하세요.':!safe?'원인 해소 · 냉각 미완료. 두 온도가 모두 45 °C 이하일 때 복귀 가능합니다.':'원인 해소 · 수동 복귀 가능';
+}
+el('coolExtra').onclick=()=>{
+ const d=simData;
+ if(el('coolExtra').disabled)return;
+ let block=d.coolBlock ?? d.blkArr[d.nPts-1], wall=d.coolWall ?? d.surface;
+ for(let sec=0;sec<60;sec++){
+  block=25+(block-25)*Math.exp(-1/140);
+  wall+=(25+0.28*(block-25)-wall)*(1-Math.exp(-1/200));
+ }
+ d.coolBlock=block;d.coolWall=wall;d.extraMin=(d.extraMin || 0)+1;updateResultSafety();
+};
+el('clearSignal').onclick=()=>{simData.cleared=true;updateResultSafety();};
+el('resetLatch').onclick=()=>{if(!el('resetLatch').disabled){simData.reset=true;updateResultSafety();}};
+for(let k=1;k<=4;k++){
+ el('trip'+k).onclick=()=>{
+  const d=simData;
+  if(!animTimer || (d.tripAt>=0 && animIdx>=d.tripAt))return;
+  const at=Math.max(1,animIdx);
+  simData=runSimulationModel({...d.params,fault:k,faultAt:at});
+  animIdx=at;
+  renderLiveFrame(at);
+ };
+}
 function renderLiveFrame(idx) {
   var d = simData;
   var tm = d.tArr[idx], blk = d.blkArr[idx], spc = d.spcArr[idx], curW = d.wArr[idx];
+  const tripped=d.tripAt>=0 && idx>=d.tripAt;
+  for(let k=1;k<=4;k++)el('trip'+k).disabled=tripped || idx>=d.nPts-1 || el('btn_pause').disabled;
+  el('liveSafety').textContent=(tripped?faultNames[d.cause]+' · 차단 래치 작동 · 히터 출력 0 · 자연 냉각':'감시 중 · 히터 제어 허용')+
+  ' ｜ 도어 '+(coolEnough(d,idx) && !(tripped && d.cause===3)?'해제 가능':'잠금')+' ｜ 접근면 추정 '+d.surfaceArr[idx].toFixed(1)+' °C';
   var pct = Math.round((idx / (d.nPts - 1)) * 100);
 
   document.getElementById("live_time_text").textContent = tm.toFixed(1) + " / " + d.params.dur.toFixed(1) + " min (" + pct + "%)";
@@ -1134,6 +1183,7 @@ function startLivePlayback() {
 }
 
 function renderFinalResults() {
+  updateResultSafety();
   var d = simData;
   var finalBlk = d.blkArr[d.nPts - 1], finalSpc = d.spcArr[d.nPts - 1];
   var specNames = { opaque: "불투명 표면", transparent: "무처리 투명 시편", coated: "투명 시편 + 백색 무광 코팅" };
@@ -1233,10 +1283,10 @@ document.getElementById("res_phase").addEventListener("change", function() { if 
 
 el("pill_1").onclick=()=>navigate(1);
 el("pickBtn").onclick=()=>navigate(0);
-el("pill_3").onclick=()=>runReport(false);
-el('peakFrame').onclick=()=>{navigate(2);animIdx=simData.wArr.indexOf(Math.max(...simData.wArr));renderLiveFrame(animIdx);el('btn_pause').disabled=true;};
+el("pill_3").onclick=()=>{if(simData){clearInterval(animTimer);animTimer=null;renderFinalResults();goStage(3);}};
+el('peakFrame').onclick=()=>{navigate(2);animIdx=simData.wArr.indexOf(Math.max(...simData.wArr));el('btn_pause').disabled=true;renderLiveFrame(animIdx);};
 el("next").onclick=()=>navigate(1);
-function navigate(n){clearInterval(animTimer);goStage(n);}
+function navigate(n){clearInterval(animTimer);animTimer=null;goStage(n);}
 var dragging3D = false, lastX3D = 0, cv3D = document.getElementById("cv_res_3d");
 cv3D.addEventListener("mousedown", function(e) { dragging3D = true; lastX3D = e.clientX; cv3D.style.cursor = "grabbing"; });
 window.addEventListener("mouseup", function() { dragging3D = false; cv3D.style.cursor = "grab"; });
@@ -1320,8 +1370,6 @@ function runReport(play=false){
  clearInterval(animTimer);simData=runSimulationModel(getSetupParams());const d=simData;
  el('resultTitle').textContent=el('preset').textContent;
  el('resultLook').textContent=profile()[4]+' 선택 시편의 단위 온도차당 곡률은 기준판의 '+d.params.factor.toFixed(2)+'배다.'+' 열탄성 2층 모델의 자유 곡률을 Si/Cu 기준에 비례 환산했다. 경화 수축·솔더 용융·소성 및 국부 접합부 형상은 별도 해석 대상이다.';
- const end=d.nPts-1,locked=Math.max(d.blkArr[end],d.surface)>45;
- el('interlock').textContent=(d.tripAt<0?'인터록 정상':el('fault').selectedOptions[0].text+' · '+d.tArr[d.tripAt].toFixed(1)+'분에 히터 차단 유지')+' · 종료 시 도어 '+(locked?'잠금':'해제 가능')+' · 블록 '+d.blkArr[end].toFixed(1)+' °C / 접근면 추정 '+d.surface.toFixed(1)+' °C (모의 안전회로)';
  el('pill_3').disabled=false;if(play)startLivePlayback();else{renderFinalResults();goStage(3);}
 }
 el('edu-process').addEventListener('change',applyProfile);el('sample').onchange=showSample;
