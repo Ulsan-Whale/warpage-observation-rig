@@ -417,6 +417,7 @@
 })();
 </script>
 <script type="module">
+const el = id => document.getElementById(id);
 
 
 // =========================================================
@@ -1200,7 +1201,6 @@ window.addEventListener("mousemove", function(e) {
   draw3DFixedSurface("cv_res_3d", simData.X, simData.Y, simData.Zcorr, simData.gN, simData.gN, simData.W);
 });
 
-const el=id=>document.getElementById(id);
 const profiles=[
  [25,100,75,[0,1],'웨이퍼 중앙과 외곽 높이를 비교한다.','웨이퍼 / 박막'],
  [25,80,50,[1,0],'얇아진 다이의 자유 가장자리와 지지점 근처를 비교한다.','절단선 / 다이'],
