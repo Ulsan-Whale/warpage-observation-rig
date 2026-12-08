@@ -189,7 +189,15 @@
   .status-box { margin-top: 14px; padding: 12px 14px; border-radius: 8px; background: #f1f5f9; border-left: 4px solid var(--primary); font-size: 0.86rem; line-height: 1.5; }
   .status-box.ok { border-left-color: #059669; background: #ecfdf5; }
   .status-box.alert { border-left-color: #dc2626; background: #fef2f2; }
-.edu{margin:1rem 0;text-align:left;line-height:1.6}.edu summary{cursor:pointer;font-size:1.25rem}.edu h3{margin:1rem 0 .25rem}.edu select{max-width:100%}.edu meter{width:45%}#edu-calc{padding:12px;background:#eef5ff;color:#163768;font-weight:650}[hidden]{display:none!important}.edu select,#pick select{display:block;width:100%;padding:.7rem;margin:.45rem 0 1rem}#pick figure{margin:0} #pick figcaption{line-height:1.6} #pick p{line-height:1.7} @media(max-width:760px){.setup-grid,.live-grid,.result-grid{grid-template-columns:1fr!important}header{flex-wrap:wrap}.stepper{flex-wrap:wrap}} </style>
+.edu{margin:1rem 0;text-align:left;line-height:1.6}.edu summary{cursor:pointer;font-size:1.25rem}.edu h3{margin:1rem 0 .25rem}.edu select{max-width:100%}.edu meter{width:45%}#edu-calc{padding:12px;background:#eef5ff;color:#163768;font-weight:650}[hidden]{display:none!important}.edu select,#pick select{display:block;width:100%;padding:.7rem;margin:.45rem 0 1rem}#pick figure{margin:0} #pick figcaption{line-height:1.6} #pick p{line-height:1.7} @media(max-width:760px){.setup-grid,.live-grid,.result-grid{grid-template-columns:1fr!important}header{flex-wrap:wrap}.stepper{flex-wrap:wrap}} 
+#in_target {appearance:none; width:100%; height:24px; margin:0; background:transparent; --band:linear-gradient(to right,#d6dfe3 0 var(--lo),#098578 var(--lo) var(--hi),#d6dfe3 var(--hi) 100%);}
+#in_target::-webkit-slider-runnable-track {height:9px;border-radius:8px;background:var(--band);}
+#in_target::-moz-range-track {height:9px;border-radius:8px;background:var(--band);}
+#in_target::-webkit-slider-thumb {appearance:none;width:17px;height:17px;border:2px solid white;border-radius:100%;background:#174889;box-shadow:0 0 0 1px #174889;margin-top:-4px;}
+#in_target::-moz-range-thumb {width:14px;height:14px;border:2px solid white;border-radius:100%;background:#174889;box-shadow:0 0 0 1px #174889;}
+.target-axis {display:flex;justify-content:space-between;color:#495c69;font-size:.85rem;}
+#bandText {margin:.45rem 0 0;color:#096760;font-size:.94rem;}
+</style>
 </head>
 <body>
 
@@ -229,8 +237,10 @@
             </select>
           </div>
           <div class="control-group">
-            <label>목표 시편 온도 <span id="lbl_target">150 °C</span></label>
-            <input type="range" id="in_target" min="30" max="300" step="5" value="150" />
+            <label for="in_target">목표 시편 온도 <span id="lbl_target">150 °C</span></label>
+            <input type="range" aria-describedby="bandText" id="in_target" min="25" max="300" step="5" value="150" />
+            <div class="target-axis"><span>25 °C</span><span>300 °C</span></div>
+            <p id="bandText"></p>
           </div>
           <div class="control-group">
             <label>가열 블록 명령 상한 <span id="lbl_limit">175 °C</span></label>
@@ -279,7 +289,7 @@
       </div>
 
       <div class="start-bar">
-        <div class="card edu"><h3>안전 인터록 모의시험</h3><label for="fault">운전 중간에 주입할 신호</label><select id="fault"><option>정상 운전</option><option>비상정지</option><option>도어 열림</option><option>센서 결측</option><option>독립 과온 센서 상한 초과</option></select><p>이상 입력 → 차단 래치 → 히터 출력 0 → 자연 냉각. 블록과 접근면이 모두 45 °C 이하일 때 도어 해제 가능. 각 실험은 상온 초기화 상태에서 시작한다.</p></div><button class="btn-start" id="btn_start">3D 장비 실험 시작</button>
+        <div class="card edu"><h3>안전 인터록 모의시험</h3><label for="fault">운전 중간에 주입할 신호</label><select id="fault"><option>정상 운전</option><option>비상정지</option><option>도어 열림</option><option>센서 결측</option><option>독립 과온 센서 상한 초과</option></select><p>이상 입력 → 차단 래치 → 히터 출력 0 → 자연 냉각. 블록과 접근면이 모두 45 °C 이하일 때 도어 해제 가능. 독립 과온은 설정 메뉴 또는 운전 중 버튼으로 주입한다. 정상 열모델에서 블록은 명령 상한을 넘어 과온에 도달하지 않는다.</p></div><button class="btn-start" id="btn_start">3D 장비 실험 시작</button>
       </div>
     </div>
   </section>
@@ -955,6 +965,10 @@ function goStage(num) {
 }
 
 function syncSetupLabels() {
+  const [low,high]=profile();
+  const target=el('in_target');
+  target.value=Math.max(low,Math.min(high,Number(target.value)));
+  target.setAttribute('aria-valuetext',target.value+' °C, 공정 실습 범위 '+low+'–'+high+' °C');
   var p = getSetupParams();
   document.getElementById("lbl_target").textContent = p.targetT + " °C";
   document.getElementById("lbl_limit").textContent = p.limitT + " °C";
@@ -1322,7 +1336,7 @@ const profiles=[
  [25,80,50,[1,6,5],'얇아진 다이의 자유 가장자리와 지지점 근처를 비교한다.','절단선 / 다이'],
  [80,175,150,[2,7,0],'다이 모서리와 기판 사이의 상대 높이를 양쪽에서 확인한다.','다이 / 접합층'],
  [100,180,175,[3,8,2],'봉지재와 기판의 경계, 패키지 모서리 들뜸을 본다.','봉지재 / 기판'],
- [220,260,245,[4,9,10],'외곽 솔더볼의 스탠드오프와 중앙 열을 비교한다. W는 패키지 전체 휨이며 개별 볼 변형은 별도 관찰 대상이다.','외곽 볼 / 패드'],
+ [220,260,245,[3,8,2],'보드 실장 전 패키지의 외곽 볼과 중앙 열을 비교한다. 시편은 패키지 내부 두 층을 단순화한 단면이다. W는 패키지 전체 휨이며 개별 볼 변형은 별도 관찰 대상이다.','외곽 볼 / 패드'],
  [25,125,85,[4,10,9],'보드와 패키지 모서리 사이 간격을 양쪽에서 비교한다.','패키지 / 보드']
 ];
 // 교육용 등가층: 두께 mm, 탄성률 GPa, 선팽창계수 ppm/K.
@@ -1380,17 +1394,26 @@ function showSample(){
 function applyProfile(){
  const [lo,hi,target,ids,obs]=profile();
  el('sample').replaceChildren(...ids.map(id=>new Option(samples[id][0],id)));
- const t=el('in_target');t.min=lo;t.max=hi;t.value=target;
+ const t=el('in_target');t.value=target;
+ const scale=temp=>100*(temp-Number(t.min))/(Number(t.max)-Number(t.min))+'%';
+ t.style.setProperty('--lo',scale(lo));t.style.setProperty('--hi',scale(hi));
+ el('bandText').textContent='청록색 · 공정 실습 범위 '+lo+'–'+hi+' °C. 회색은 이 공정의 선택 범위 밖입니다.';
  const l=el('in_limit');l.min=hi;l.max=hi+25;l.value=hi+25;
  el('in_mode').value=hi>150?'high':'std';el('in_ramp').value=hi>180?15:10;el('in_dur').value=hi>180?30:20;
  el('rangeInfo').textContent='목표 '+lo+'–'+hi+' °C · 블록 상한 '+hi+'–'+(hi+25)+' °C. 공정별 비교를 위해 정한 교육용 관찰 구간이다. 전공정은 공정 후 웨이퍼 관찰, 리플로는 피크 부근의 승온 비교를 모사한다. 실제 레시피는 부품·재료별로 다르다.';
  el('look').textContent='공정 구조 예시 (두께·변형 비축척) · 붉은 원을 관찰하세요. '+obs;
+ if(el('edu-process').selectedIndex===4) el('rangeInfo').textContent+=' 기본 목표는 245 °C다. 25 °C를 무응력 기준으로 둔 선형 모델이며 솔더 용융 후 거동은 계산 범위 밖이다.';
  showSample();drawSection();syncSetupLabels();
 }
 function runReport(play=false){
  clearInterval(animTimer);simData=runSimulationModel(getSetupParams());const d=simData;
  el('resultTitle').textContent=el('preset').textContent;
  el('resultLook').textContent=profile()[4]+' 선택 시편의 단위 온도차당 곡률은 기준판의 '+d.params.factor.toFixed(2)+'배다.'+' 열탄성 2층 모델의 자유 곡률을 Si/Cu 기준에 비례 환산했다. 경화 수축·솔더 용융·소성 및 국부 접합부 형상은 별도 해석 대상이다.';
+ if(el('edu-process').selectedIndex===4){
+  const finalTemperature=d.spcArr[d.nPts-1];
+  const difference=finalTemperature-d.params.targetT;
+  el('resultLook').textContent+=' 목표 '+d.params.targetT+' °C · '+d.params.dur+'분 종료 CH3 '+finalTemperature.toFixed(1)+' °C · 목표 대비 '+(difference>0?'+':'')+difference.toFixed(1)+' °C.';
+ }
  el('pill_3').disabled=false;if(play)startLivePlayback();else{renderFinalResults();goStage(3);}
 }
 el('edu-process').addEventListener('change',applyProfile);el('sample').onchange=showSample;
