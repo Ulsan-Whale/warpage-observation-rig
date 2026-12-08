@@ -3,6 +3,14 @@
 
 [V4 교육 실습 실행](https://warpage-education-lab.browncrown64.chatgpt.site/) · [팀 v2 웹 시뮬레이터 실행](https://ulsan-whale.github.io/warpage-observation-rig/) · [설계·해석 이슈 #1](https://github.com/Ulsan-Whale/warpage-observation-rig/issues/1)
 
+## V4 온도 눈금과 리플로 실습
+
+목표 시편 온도는 모든 공정에서 25–300 °C 공통 눈금으로 표시한다. 청록색 구간에서만 선택할 수 있다. 박막화·절단은 25–80 °C(기본 50 °C), 볼 부착·리플로는 220–260 °C(기본 245 °C)다. 전체 눈금은 시뮬레이터 설정 범위이며 실물 검증 범위와 구분한다.
+
+볼 부착 실습에서는 봉지재/유기 기판, 후막 봉지재/유기 기판, Si 다이/유기 기판을 선택한다. PCB는 보드 실장 단계에서 사용한다. 리플로 기본 조건(목표 245 °C, 블록 상한 285 °C, 15 °C/min, 30분, CH3 보상·들뜸 켬)에서 시편 종료 온도는 236.8 °C(−8.2 °C)다. 25 °C 무응력 기준 선형 모델의 W는 솔더 용융 이후의 변형을 설명하지 않는다. 독립 과온은 예약 또는 버튼으로 신호를 주입한다. 정상 열모델에서 블록은 명령 상한을 넘지 않는다.
+
+[개인 브랜치 V4 소스](education/index.html) · [온도 눈금 수정 커밋](https://github.com/Ulsan-Whale/warpage-observation-rig/commit/37db246df29684a3214db371611460d241a3225f)
+
 ## 개발 과정과 트러블슈팅
 
 아래 수치는 버전별 계산·모의시험 결과다. 설계 단계에서 제안한 실물 시험은 별도로 명시했다.
