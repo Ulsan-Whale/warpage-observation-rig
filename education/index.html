@@ -205,7 +205,7 @@
   </div>
 </header>
 
-<main><section class="stage active" id="pick"><div class="setup-wrap"><h2>어느 공정의 휨을 관찰할까요?</h2><div class="setup-grid"><div class="card"><label for="edu-process">패키징 공정</label><select id="edu-process"><option>① 웨이퍼 제조·전공정</option><option>② 박막화·절단</option><option>③ 다이 부착·전기 연결</option><option>④ 몰딩·경화</option><option>⑤ 볼 부착·리플로</option><option>⑥ 검사·보드 조립</option></select><p id="edu-question"></p><label for="sample">비교할 예시 시편</label><select id="sample"></select><p id="sampleDesc"></p><button class="btn primary" id="next">온도·광학 조건 설정</button></div><figure class="card"><canvas id="diagram" width="600" height="230" style="width:100%"></canvas><figcaption id="look"></figcaption></figure></div></div></section>
+<main><section class="stage active" id="pick"><div class="setup-wrap"><h2>어느 공정의 휨을 관찰할까요?</h2><div class="setup-grid"><div class="card"><label for="edu-process">패키징 공정</label><select id="edu-process"><option>① 웨이퍼 제조·전공정</option><option>② 박막화·절단</option><option>③ 다이 부착·전기 연결</option><option>④ 몰딩·경화</option><option>⑤ 볼 부착·리플로</option><option>⑥ 검사·보드 조립</option></select><p id="edu-question"></p><label for="sample">비교할 예시 시편</label><select id="sample"></select><p id="sampleDesc"></p><button class="btn primary" id="next">온도·광학 조건 설정</button></div><figure class="card"><canvas id="diagram" width="600" height="230" style="width:100%"></canvas><figcaption id="look"></figcaption><p id="sampleLayers"></p></figure></div></div></section>
   <!-- STAGE 1: 설정 -->
   <section id="stage1" class="stage">
     <div class="setup-wrap">
@@ -279,7 +279,7 @@
       </div>
 
       <div class="start-bar">
-        <div class="card edu"><h3>안전 인터록 모의시험</h3><label for="fault">운전 중간에 주입할 신호</label><select id="fault"><option>정상 운전</option><option>비상정지</option><option>도어 열림</option><option>센서 결측</option><option>독립 과온 센서 상한 초과</option></select><p>이상 입력 → 차단 래치 → 히터 출력 0 → 자연 냉각. 블록과 접근면이 모두 45 °C 이하일 때 도어 해제 가능. 각 실험은 상온 초기화 상태에서 시작한다.</p></div><button class="btn-start" id="btn_start">계산하고 결과 보기</button>
+        <div class="card edu"><h3>안전 인터록 모의시험</h3><label for="fault">운전 중간에 주입할 신호</label><select id="fault"><option>정상 운전</option><option>비상정지</option><option>도어 열림</option><option>센서 결측</option><option>독립 과온 센서 상한 초과</option></select><p>이상 입력 → 차단 래치 → 히터 출력 0 → 자연 냉각. 블록과 접근면이 모두 45 °C 이하일 때 도어 해제 가능. 각 실험은 상온 초기화 상태에서 시작한다.</p></div><button class="btn-start" id="btn_start">3D 장비 실험 시작</button>
       </div>
     </div>
   </section>
@@ -318,7 +318,7 @@
           <span style="font-size:0.78rem; color:#475569; font-weight:600;">드래그로 3D 카메라 회전</span>
         </h2>
         <div class="three-viewport" id="three_container">
-          <div class="three-hud" id="three_hud_info">
+          <canvas id="localRig" width="700" height="440" style="width:100%;height:100%;object-fit:contain;touch-action:none"></canvas><div class="three-hud" id="three_hud_info">
             시점: 전면 유리창 관찰 뷰<br/>
             시편 위 실시간 모아레 무늬 연동 중
           </div>
@@ -345,7 +345,7 @@
         <div id="res_subtitle" style="font-size:0.84rem; color:#475569; margin-top:2px;"></div>
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button class="btn outline" id="btn_replay">↺ 3D 구동 다시 재생</button>
+        <button class="btn outline" id="peakFrame">최대 휨 시점에서 보기</button><button class="btn outline" id="btn_replay">↺ 3D 구동 다시 재생</button>
         <button class="btn secondary" id="btn_csv">시계열 CSV 다운로드</button>
         <button class="btn" id="btn_reset">새 조건으로 실험하기</button>
       </div>
@@ -561,7 +561,52 @@ function runSimulationModel(p) {
 // =========================================================
 // Three.js Real 3D Enclosure Scene
 // =========================================================
-var sceneUpdate = () => {};
+const rigCanvas=el('localRig'), pen=rigCanvas.getContext('2d');
+let viewAngle=.43, rigFrame=[25,25,0,3,'opaque',0], pointerX=null;
+function renderLocalRig(...frame){
+ rigFrame=frame;
+ const [block,temp,warp,gap,surface,step]=frame;
+ const faces=[];
+ function project([x,y,z]){
+  const dx=x*Math.cos(viewAngle)-z*Math.sin(viewAngle), depth=x*Math.sin(viewAngle)+z*Math.cos(viewAngle);
+  return [350+dx*64,300-y*61+depth*18,depth];
+ }
+ function face(vertices,color){
+  const pts=vertices.map(project);
+  faces.push({pts,color,depth:pts.reduce((a,p)=>a+p[2],0)/pts.length});
+ }
+ function slab(x,y,z,w,h,d,colors){
+  const a=[x,y,z],b=[x+w,y,z],c=[x+w,y,z+d],e=[x,y,z+d];
+  const top=[a,b,c,e].map(([u,v,t])=>[u,v+h,t]);
+  face(top,colors[0]);[[a,b],[b,c],[c,e],[e,a]].forEach(([v,t],i)=>face([v,t,top[(i+1)%4],top[i]],colors[1]));
+ }
+ const steel=['#889cad','#536876'];
+ slab(-2.4,-.4,-1.7,4.8,.4,3.4,steel);slab(-1.35,.04,-1,2.7,.4,2,['#dda674','#ad7053']);
+ for(const x of [-1,.85])slab(x,.44,-.85,.15,.14,1.7,steel);
+ const height=(x,z)=>.63+Math.min(warp,3)*.19*(x*x+z*z);
+ const n=22;
+ for(let j=0;j<n;j++)for(let i=0;i<n;i++){
+  const x=(i/n)*2-1,z=(j/n)*2-1,d=2/n;
+  const g=Math.round(133+95*Math.cos((x*x+z*z)*warp*Math.PI*4+step*Math.PI/2));
+  face([[x,z],[x+d,z],[x+d,z+d],[x,z+d]].map(([u,v])=>[u,height(u,v),v]),'rgb('+[g,g,g].join(',')+')');
+ }
+ for(const x of [-2.2,2.12])for(const z of [-1.5,1.42])slab(x,0,z,.08,3.15,.08,steel);
+ for(const z of [-1.5,1.42])slab(-2.2,3.15,z,4.4,.09,.08,steel);
+ for(const x of [-2.2,2.12])slab(x,3.15,-1.5,.08,.09,3,steel);
+ slab(-.24,2.6,-.24,.48,.5,.48,['#4d5664','#283847']);
+ for(let k=0;k<11;k++)slab(-1.1+k*.21,1.55+gap*.02,-1,.035,.035,2,['#778ba0','#778ba0']);
+ pen.fillStyle='#e8eff4';pen.fillRect(0,0,700,440);
+ for(const {pts,color} of faces.sort((a,b)=>a.depth-b.depth)){pen.beginPath();pts.forEach(([x,y],i)=>i?pen.lineTo(x,y):pen.moveTo(x,y));pen.closePath();pen.fillStyle=color;pen.fill();}
+ pen.fillStyle='#253c50';pen.font='16px sans-serif';pen.fillText('상부 카메라 C  ·  Ronchi 격자  ·  시편  ·  가열 블록',45,400);
+ el('three_hud_info').textContent='CH1 '+block.toFixed(1)+' °C  ·  CH3 '+temp.toFixed(1)+' °C  ·  휨 확대 표시';
+ const nHud=31,zHud=Array.from({length:nHud*nHud},(_,i)=>warp*((i%nHud/15-1)**2+(Math.floor(i/nHud)/15-1)**2)/2);
+ drawMoireCanvas('cv_hud_moire',zHud,nHud,step,surface);el('hud_w_label').textContent='W = '+warp.toFixed(4)+' mm';
+}
+rigCanvas.onpointerdown=e=>{pointerX=e.clientX;rigCanvas.setPointerCapture(e.pointerId)};
+rigCanvas.onpointermove=e=>{if(pointerX===null)return;viewAngle+=(e.clientX-pointerX)*.008;pointerX=e.clientX;renderLocalRig(...rigFrame)};
+rigCanvas.onpointerup=rigCanvas.onpointercancel=()=>pointerX=null;
+var sceneUpdate=renderLocalRig;
+
 async function loadRig(){
 const THREE=await import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js");
 var container3D = document.getElementById("three_container");
@@ -879,9 +924,9 @@ window.addEventListener("mousemove", function(e) {
 // Stage Navigation & Setup Binding
 // =========================================================
 new ResizeObserver(()=>{if(container3D.clientWidth){camera3D.aspect=container3D.clientWidth/440;camera3D.updateProjectionMatrix();renderer3D.setSize(container3D.clientWidth,440);}}).observe(container3D);
-sceneUpdate=update3DSceneState;
+sceneUpdate=update3DSceneState;rigCanvas.hidden=true;sceneUpdate(...rigFrame);
 }
-loadRig().catch(()=>document.getElementById("three_hud_info").textContent="3D 장면을 불러오지 못했습니다. 온도 그래프와 결과는 아래에서 확인하세요.");
+loadRig().catch(()=>{sceneUpdate=renderLocalRig;rigCanvas.hidden=false;renderLocalRig(...rigFrame);});
 function goStage(num) {
  document.getElementById("pick").classList.toggle("active",num===0); document.getElementById("pickBtn").classList.toggle("active",num===0);
   [1, 2, 3].forEach(function(n) {
@@ -1067,7 +1112,7 @@ function renderLiveFrame(idx) {
 
 function startLivePlayback() {
   if (animTimer) clearInterval(animTimer);
-  animIdx = 0;
+  el('btn_pause').disabled=false;animIdx = 0;
   animPaused = false;
   document.getElementById("btn_pause").textContent = "일시정지";
   goStage(2);
@@ -1085,7 +1130,7 @@ function startLivePlayback() {
     } else {
       renderLiveFrame(animIdx);
     }
-  }, 45);
+  }, 120);
 }
 
 function renderFinalResults() {
@@ -1160,7 +1205,7 @@ function renderFinalResults() {
 // Event Listeners
 // =========================================================
 document.getElementById("btn_start").addEventListener("click", function() {
-  runReport();
+  runReport(true);
 });
 document.getElementById("btn_pause").addEventListener("click", function() {
   animPaused = !animPaused;
@@ -1188,7 +1233,8 @@ document.getElementById("res_phase").addEventListener("change", function() { if 
 
 el("pill_1").onclick=()=>navigate(1);
 el("pickBtn").onclick=()=>navigate(0);
-el("pill_3").onclick=runReport;
+el("pill_3").onclick=()=>runReport(false);
+el('peakFrame').onclick=()=>{navigate(2);animIdx=simData.wArr.indexOf(Math.max(...simData.wArr));renderLiveFrame(animIdx);el('btn_pause').disabled=true;};
 el("next").onclick=()=>navigate(1);
 function navigate(n){clearInterval(animTimer);goStage(n);}
 var dragging3D = false, lastX3D = 0, cv3D = document.getElementById("cv_res_3d");
@@ -1202,12 +1248,12 @@ window.addEventListener("mousemove", function(e) {
 });
 
 const profiles=[
- [25,100,75,[0,1],'웨이퍼 중앙과 외곽 높이를 비교한다.','웨이퍼 / 박막'],
- [25,80,50,[1,0],'얇아진 다이의 자유 가장자리와 지지점 근처를 비교한다.','절단선 / 다이'],
- [80,175,150,[0,2],'다이 모서리와 기판 사이의 상대 높이를 양쪽에서 확인한다.','다이 / 접합층'],
- [100,180,175,[3,0],'봉지재와 기판의 경계, 패키지 모서리 들뜸을 본다.','봉지재 / 기판'],
- [220,260,245,[4,0],'외곽 솔더볼의 스탠드오프와 중앙 열을 비교한다. W는 패키지 전체 휨이며 개별 볼 변형은 별도 관찰 대상이다.','외곽 볼 / 패드'],
- [25,125,85,[4,2],'보드와 패키지 모서리 사이 간격을 양쪽에서 비교한다.','패키지 / 보드']
+ [25,100,75,[1,5,0],'웨이퍼 중앙과 외곽 높이를 비교한다.','웨이퍼 / 박막'],
+ [25,80,50,[1,6,5],'얇아진 다이의 자유 가장자리와 지지점 근처를 비교한다.','절단선 / 다이'],
+ [80,175,150,[2,7,0],'다이 모서리와 기판 사이의 상대 높이를 양쪽에서 확인한다.','다이 / 접합층'],
+ [100,180,175,[3,8,2],'봉지재와 기판의 경계, 패키지 모서리 들뜸을 본다.','봉지재 / 기판'],
+ [220,260,245,[4,9,10],'외곽 솔더볼의 스탠드오프와 중앙 열을 비교한다. W는 패키지 전체 휨이며 개별 볼 변형은 별도 관찰 대상이다.','외곽 볼 / 패드'],
+ [25,125,85,[4,10,9],'보드와 패키지 모서리 사이 간격을 양쪽에서 비교한다.','패키지 / 보드']
 ];
 // 교육용 등가층: 두께 mm, 탄성률 GPa, 선팽창계수 ppm/K.
 const samples=[
@@ -1215,7 +1261,13 @@ const samples=[
  ['얇은 Si / Cu 박막',.15,.015,130,110,2.6,16.5],
  ['Si 다이 / 유기 기판',.25,.45,130,20,2.6,16],
  ['봉지재 / 유기 기판',.45,.30,18,20,10,16],
- ['패키지 / PCB 등가층',.6,.8,28,22,11,16]
+ ['패키지 / PCB 등가층',.6,.8,28,22,11,16],
+ ['Si / Al 배선 등가막',.30,.010,130,70,2.6,23],
+ ['초박형 Si / Cu 박막',.075,.015,130,110,2.6,16.5],
+ ['Si / 알루미나 기판',.25,.45,130,300,2.6,7],
+ ['후막 봉지재 / 유기 기판',.80,.30,18,20,10,16],
+ ['박형 패키지 / PCB',.30,.80,28,22,11,16],
+ ['패키지 / 박형 PCB',.60,.40,28,22,11,16]
 ];
 const profile=()=>profiles[el('edu-process').selectedIndex];
 const sample=()=>samples[Number(el('sample').value)];
@@ -1228,16 +1280,29 @@ function drawSection(){
  const i=el('edu-process').selectedIndex, c=el('diagram').getContext('2d');
  c.fillStyle='#edf5fa';c.fillRect(0,0,600,230);
  const rect=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(x,y,w,h)};
- rect(55,152,490,19,'#477f88');
- if(i<=1){rect(75,133,450,i===0?17:7,'#627c9d');for(let x=100;x<500;x+=42)rect(x,128,32,4,'#bc773e');}
- else if(i<=3){rect(150,136,300,15,'#b78759');rect(150,106,300,30,'#425b82');if(i===3)rect(90,80,420,24,'#344155');}
- else{rect(115,98,370,28,'#375b72');for(let x=135;x<480;x+=38){c.fillStyle='#a27848';c.beginPath();c.arc(x,139,12,0,Math.PI*2);c.fill();}}
- const spot=[[515,137],[495,133],[150,137],[95,103],[135,139],[475,146]][i];
+ const label=(x,y,msg)=>{c.fillStyle='#203446';c.font='15px sans-serif';c.fillText(msg,x,y)};
+ if(i===0||i===1){
+  rect(75,135,450,i===0?24:10,'#70849b');
+  for(let x=75;x<515;x+=56)rect(x,130,47,5,'#bf814e');
+  if(i===1){rect(75,145,450,6,'#77adac');rect(291,129,6,16,'#edf5fa');label(295,107,'절단 홈 ↓');}
+  label(85,188,i===0?'Si 웨이퍼 · 상면 금속 배선':'얇은 Si 다이 · 하부 다이싱 테이프');
+ } else if(i<=3){
+  rect(65,151,470,19,'#598987');
+  if(i===3){rect(96,88,408,63,'#a8bac7');label(97,82,'몰드 캡');}
+  rect(160,143,280,8,'#ce945e');rect(160,117,280,26,'#566c87');
+  label(175,110,'Si 다이');label(78,196,'유기 기판');label(330,196,'주황색 · 다이 접착층');
+ } else {
+  if(i===5)rect(65,158,470,17,'#598987');
+  rect(105,98,390,25,'#627792');
+  for(let x=135;x<=475;x+=38){rect(x-8,123,16,4,'#c98648');c.fillStyle='#8999a4';c.beginPath();c.arc(x,140,13,0,Math.PI*2);c.fill();if(i===5)rect(x-9,153,18,5,'#c98648');}
+  label(110,90,'패키지 기판');label(76,200,i===5?'PCB 위 솔더 접합부 · 외곽과 중앙 높이 비교':'볼 부착 후 BGA 하부 · 솔더볼과 상부 패드');
+ }
+ const spot=[[515,137],[295,136],[160,144],[97,150],[135,139],[477,150]][i];
  c.strokeStyle='#bb3c4c';c.lineWidth=3;c.beginPath();c.arc(...spot,20,0,Math.PI*2);c.stroke();
  c.fillStyle='#173955';c.font='bold 20px sans-serif';c.fillText(profile()[5],28,38);
 }
 function showSample(){
- const [name,a,b,E,F,x,y]=sample();el('sampleDesc').textContent=name+' · 30 × 30 mm · 층 두께 '+a+' / '+b+' mm · E '+E+' / '+F+' GPa · α '+x+' / '+y+' ppm/K (교육용 대표 가정)';
+ const [name,a,b,E,F,x,y]=sample();el('sampleLayers').textContent='계산용 등가 단면 · '+name.split(' / ')[0]+' ('+a+' mm) ｜ '+name.split(' / ')[1]+' ('+b+' mm)';el('sampleDesc').textContent=name+' · 30 × 30 mm · 층 두께 '+a+' / '+b+' mm · E '+E+' / '+F+' GPa · α '+x+' / '+y+' ppm/K (교육용 대표 가정)';
  el('preset').textContent=el('edu-process').selectedOptions[0].text+' · '+name;
  el('pill_3').disabled=true;
 }
@@ -1248,16 +1313,16 @@ function applyProfile(){
  const l=el('in_limit');l.min=hi;l.max=hi+25;l.value=hi+25;
  el('in_mode').value=hi>150?'high':'std';el('in_ramp').value=hi>180?15:10;el('in_dur').value=hi>180?30:20;
  el('rangeInfo').textContent='목표 '+lo+'–'+hi+' °C · 블록 상한 '+hi+'–'+(hi+25)+' °C. 공정별 비교를 위해 정한 교육용 관찰 구간이다. 전공정은 공정 후 웨이퍼 관찰, 리플로는 피크 부근의 승온 비교를 모사한다. 실제 레시피는 부품·재료별로 다르다.';
- el('look').textContent='측면 단면 모식도 · 붉은 원을 관찰하세요. '+obs;
+ el('look').textContent='공정 구조 예시 (두께·변형 비축척) · 붉은 원을 관찰하세요. '+obs;
  showSample();drawSection();syncSetupLabels();
 }
-function runReport(){
+function runReport(play=false){
  clearInterval(animTimer);simData=runSimulationModel(getSetupParams());const d=simData;
  el('resultTitle').textContent=el('preset').textContent;
  el('resultLook').textContent=profile()[4]+' 선택 시편의 단위 온도차당 곡률은 기준판의 '+d.params.factor.toFixed(2)+'배다.'+' 열탄성 2층 모델의 자유 곡률을 Si/Cu 기준에 비례 환산했다. 경화 수축·솔더 용융·소성 및 국부 접합부 형상은 별도 해석 대상이다.';
  const end=d.nPts-1,locked=Math.max(d.blkArr[end],d.surface)>45;
  el('interlock').textContent=(d.tripAt<0?'인터록 정상':el('fault').selectedOptions[0].text+' · '+d.tArr[d.tripAt].toFixed(1)+'분에 히터 차단 유지')+' · 종료 시 도어 '+(locked?'잠금':'해제 가능')+' · 블록 '+d.blkArr[end].toFixed(1)+' °C / 접근면 추정 '+d.surface.toFixed(1)+' °C (모의 안전회로)';
- el('pill_3').disabled=false;renderFinalResults();goStage(3);
+ el('pill_3').disabled=false;if(play)startLivePlayback();else{renderFinalResults();goStage(3);}
 }
 el('edu-process').addEventListener('change',applyProfile);el('sample').onchange=showSample;
 applyProfile();
