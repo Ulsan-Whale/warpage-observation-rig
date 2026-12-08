@@ -348,22 +348,22 @@
         <div id="res_subtitle" style="font-size:0.84rem; color:#475569; margin-top:2px;"></div>
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button class="btn outline" id="peakFrame">최대 휨 시점에서 보기</button><button class="btn outline" id="btn_replay">↺ 3D 구동 다시 재생</button>
+        <label>관찰 시점 <select id="reportFrame"><option value="trip" id="tripOption">차단 순간</option><option value="peak">최대 휨</option><option value="end">관찰 종료</option></select></label> <button class="btn outline" id="peakFrame">선택 시점의 3D 챔버 보기</button><button class="btn outline" id="btn_replay">↺ 3D 구동 다시 재생</button>
         <button class="btn secondary" id="btn_csv">시계열 CSV 다운로드</button>
         <button class="btn" id="btn_reset">새 조건으로 실험하기</button>
       </div>
     </div>
 
     <div class="kpi-row">
-      <div class="kpi"><div class="k-label">최종 블록 온도</div><div class="k-val" id="res_kpi_blk">-</div></div>
-      <div class="kpi"><div class="k-label">최종 시편 온도</div><div class="k-val" id="res_kpi_spc">-</div></div>
+      <div class="kpi"><div class="k-label">관찰 시점 블록 온도</div><div class="k-val" id="res_kpi_blk">-</div></div>
+      <div class="kpi"><div class="k-label">관찰 시점 시편 온도</div><div class="k-val" id="res_kpi_spc">-</div></div>
       <div class="kpi"><div class="k-label">평면 보정 순수 휨 (W)</div><div class="k-val" id="res_kpi_w">-</div></div>
       <div class="kpi"><div class="k-label">측면 기준선 보정 δh (A / B)</div><div class="k-val" id="res_kpi_dh">-</div></div>
     </div>
 
     <div class="results-grid">
       <div class="chart-box">
-        <div class="chart-title"><span>1. 시간에 따른 블록 · 시편 온도 응답</span></div>
+        <div class="chart-title"><span>1. 전체 실험의 블록 · 시편 온도 이력</span></div>
         <canvas class="report-cv" id="cv_res_temp" width="560" height="270"></canvas>
       </div>
 
@@ -497,6 +497,39 @@ function getSetupParams() {
   };
 }
 
+function specimenFrame(finalW, p) {
+  var gN = 73;
+  var X = new Float64Array(gN * gN), Y = new Float64Array(gN * gN), Zraw = new Float64Array(gN * gN);
+  var tx = 0.002 + 0.0006 * p.tcForce, ty = 0.0015 + 0.0008 * p.tcForce;
+
+  for (var j = 0; j < gN; j++) {
+    var y = -15.0 + (30.0 * j) / (gN - 1);
+    for (var i = 0; i < gN; i++) {
+      var x = -15.0 + (30.0 * i) / (gN - 1), idx = j * gN + i;
+      X[idx] = x; Y[idx] = y;
+      Zraw[idx] = finalW * ((x * x + y * y) / 450.0 - 0.5) + tx * x + ty * y;
+    }
+  }
+  var pl = removePlane2D(X, Y, Zraw, gN, gN);
+
+  var edgeA = new Float64Array(gN), edgeB = new Float64Array(gN);
+  var minA = Infinity, maxA = -Infinity, minB = Infinity, maxB = -Infinity;
+  for (var k = 0; k < gN; k++) {
+    var va = Zraw[k] * 1000.0, vb = Zraw[k * gN + (gN - 1)] * 1000.0;
+    edgeA[k] = va; edgeB[k] = vb;
+    if (va < minA) minA = va; if (va > maxA) maxA = va;
+    if (vb < minB) minB = vb; if (vb > maxB) maxB = vb;
+  }
+  var mid = Math.floor(gN / 2);
+  var dhA = Math.abs(0.5 * (edgeA[0] + edgeA[gN - 1]) - edgeA[mid]);
+  var dhB = Math.abs(0.5 * (edgeB[0] + edgeB[gN - 1]) - edgeB[mid]);
+
+  return {
+    gN: gN, X: X, Y: Y, Zraw: Zraw, Zcorr: pl.Zcorr, W: pl.W,
+    edgeA: edgeA, edgeB: edgeB, dhA: dhA, dhB: dhB, rawA: maxA - minA, rawB: maxB - minB,
+  };
+}
+
 function runSimulationModel(p) {
   var nPts = 160;
   var tArr = new Float64Array(nPts), refArr = new Float64Array(nPts);
@@ -528,42 +561,14 @@ function runSimulationModel(p) {
     wArr[i] = calcWarpage(spcArr[i], p.liftOff,p.factor);
   }
 
-  var gN = 73;
-  var X = new Float64Array(gN * gN), Y = new Float64Array(gN * gN), Zraw = new Float64Array(gN * gN);
-  var finalW = wArr[nPts - 1];
-  var tx = 0.002 + 0.0006 * p.tcForce, ty = 0.0015 + 0.0008 * p.tcForce;
-
-  for (var j = 0; j < gN; j++) {
-    var y = -15.0 + (30.0 * j) / (gN - 1);
-    for (var i = 0; i < gN; i++) {
-      var x = -15.0 + (30.0 * i) / (gN - 1), idx = j * gN + i;
-      X[idx] = x; Y[idx] = y;
-      Zraw[idx] = finalW * ((x * x + y * y) / 450.0 - 0.5) + tx * x + ty * y;
-    }
-  }
-  var pl = removePlane2D(X, Y, Zraw, gN, gN);
-
-  var edgeA = new Float64Array(gN), edgeB = new Float64Array(gN);
-  var minA = Infinity, maxA = -Infinity, minB = Infinity, maxB = -Infinity;
-  for (var k = 0; k < gN; k++) {
-    var va = Zraw[k] * 1000.0, vb = Zraw[k * gN + (gN - 1)] * 1000.0;
-    edgeA[k] = va; edgeB[k] = vb;
-    if (va < minA) minA = va; if (va > maxA) maxA = va;
-    if (vb < minB) minB = vb; if (vb > maxB) maxB = vb;
-  }
-  var mid = Math.floor(gN / 2);
-  var dhA = Math.abs(0.5 * (edgeA[0] + edgeA[gN - 1]) - edgeA[mid]);
-  var dhB = Math.abs(0.5 * (edgeB[0] + edgeB[gN - 1]) - edgeB[mid]);
-
   var csvRows = ["time_min,target_C,block_CH1_C,specimen_CH3_C,warpage_W_mm,access_surface_model_C,trip_latched,trip_cause"];
   for (var i = 0; i < nPts; i++) {
     csvRows.push(tArr[i].toFixed(3) + "," + refArr[i].toFixed(2) + "," + blkArr[i].toFixed(2) + "," + spcArr[i].toFixed(2) + "," + wArr[i].toFixed(5) + "," + surfaceArr[i].toFixed(2) + "," + (tripAt>=0 && i>=tripAt ? "1,"+faultNames[cause] : "0,"));
   }
 
   return {
+    ...specimenFrame(wArr[nPts-1],p),
     tripAt, cause, surfaceArr, surface, params: p, nPts: nPts, tArr: tArr, refArr: refArr, blkArr: blkArr, spcArr: spcArr, wArr: wArr,
-    gN: gN, X: X, Y: Y, Zraw: Zraw, Zcorr: pl.Zcorr, W: pl.W,
-    edgeA: edgeA, edgeB: edgeB, dhA: dhA, dhB: dhB, rawA: maxA - minA, rawB: maxB - minB,
     csvText: csvRows.join("\n")
   };
 }
@@ -1182,14 +1187,29 @@ function startLivePlayback() {
   }, 120);
 }
 
+function reportIndex(d){
+  const mode=el('reportFrame').value;
+  if(mode==='peak')return d.wArr.indexOf(Math.max(...d.wArr));
+  if(mode==='trip' && d.tripAt>=0)return d.tripAt;
+  return d.nPts-1;
+}
+let reportShape;
+el('reportFrame').onchange=()=>renderFinalResults();
 function renderFinalResults() {
+  if(!simData.reportOpened){
+    el('tripOption').disabled=simData.tripAt<0;
+    el('reportFrame').value=simData.tripAt<0?'end':'trip';
+    simData.reportOpened=true;
+  }
   updateResultSafety();
-  var d = simData;
-  var finalBlk = d.blkArr[d.nPts - 1], finalSpc = d.spcArr[d.nPts - 1];
+  const idx=reportIndex(simData);
+  reportShape=specimenFrame(simData.wArr[idx],simData.params);
+  const d={...simData,...reportShape};
+  const finalBlk=d.blkArr[idx], finalSpc=d.spcArr[idx];
   var specNames = { opaque: "불투명 표면", transparent: "무처리 투명 시편", coated: "투명 시편 + 백색 무광 코팅" };
 
   document.getElementById("res_subtitle").textContent =
-    "목표 온도 " + d.params.targetT + "°C · 관찰 시간 " + d.params.dur + "분 · 격자 간극 " + d.params.gap.toFixed(1) + " mm · " + specNames[d.params.specType];
+    "목표 온도 " + d.params.targetT + "°C · 관찰 시간 " + d.params.dur + "분 · 격자 간극 " + d.params.gap.toFixed(1) + " mm · " + specNames[d.params.specType] + " ｜ 표시 시각 " + d.tArr[idx].toFixed(2) + "분";
 
   document.getElementById("res_kpi_blk").textContent = finalBlk.toFixed(1) + " °C";
   document.getElementById("res_kpi_spc").textContent = finalSpc.toFixed(1) + " °C";
@@ -1247,7 +1267,7 @@ function renderFinalResults() {
   var box = document.getElementById("res_summary_box");
   box.className = d.tripAt>=0 || finalBlk > warnLimit ? "status-box alert" : "status-box ok";
   box.textContent =
-    "분석 요약: 최종 가열 블록 " + finalBlk.toFixed(2) + "°C / 시편 " + finalSpc.toFixed(2) + "°C 도달 시, 최소제곱 평면 제거 후 순수 휨 W = " + d.W.toFixed(4) + " mm 가 산출되었습니다. " +
+    "선택 시점의 가열 블록 " + finalBlk.toFixed(2) + "°C / 시편 " + finalSpc.toFixed(2) + "°C 도달 시, 최소제곱 평면 제거 후 순수 휨 W = " + d.W.toFixed(4) + " mm 가 산출되었습니다. " +
     "측면 카메라(A·B)의 양 끝단 기준선 보정 처짐은 " + d.dhA.toFixed(1) + " / " + d.dhB.toFixed(1) + " μm 이며, 열전대 접촉력(" + d.params.tcForce.toFixed(1) + " mN)에 의한 원시 기울기(" + d.rawA.toFixed(1) + " / " + d.rawB.toFixed(1) + " μm)가 성공적으로 분리되었습니다.";
 }
 
@@ -1284,7 +1304,7 @@ document.getElementById("res_phase").addEventListener("change", function() { if 
 el("pill_1").onclick=()=>navigate(1);
 el("pickBtn").onclick=()=>navigate(0);
 el("pill_3").onclick=()=>{if(simData){clearInterval(animTimer);animTimer=null;renderFinalResults();goStage(3);}};
-el('peakFrame').onclick=()=>{navigate(2);animIdx=simData.wArr.indexOf(Math.max(...simData.wArr));el('btn_pause').disabled=true;renderLiveFrame(animIdx);};
+el('peakFrame').onclick=()=>{navigate(2);animIdx=reportIndex(simData);el('btn_pause').disabled=true;renderLiveFrame(animIdx);};
 el("next").onclick=()=>navigate(1);
 function navigate(n){clearInterval(animTimer);animTimer=null;goStage(n);}
 var dragging3D = false, lastX3D = 0, cv3D = document.getElementById("cv_res_3d");
@@ -1294,7 +1314,7 @@ window.addEventListener("mousemove", function(e) {
   if (!dragging3D || !simData) return;
   yaw3D += (e.clientX - lastX3D) * 0.015;
   lastX3D = e.clientX;
-  draw3DFixedSurface("cv_res_3d", simData.X, simData.Y, simData.Zcorr, simData.gN, simData.gN, simData.W);
+  draw3DFixedSurface("cv_res_3d", reportShape.X, reportShape.Y, reportShape.Zcorr, reportShape.gN, reportShape.gN, reportShape.W);
 });
 
 const profiles=[
