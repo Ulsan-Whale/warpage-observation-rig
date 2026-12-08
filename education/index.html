@@ -1365,10 +1365,11 @@ function drawSection(){
   if(i===5)rect(65,158,470,17,'#598987');
   rect(105,98,390,25,'#627792');
   for(let x=135;x<=475;x+=38){rect(x-8,123,16,4,'#c98648');c.fillStyle='#8999a4';c.beginPath();c.arc(x,140,13,0,Math.PI*2);c.fill();if(i===5)rect(x-9,153,18,5,'#c98648');}
-  label(110,90,'패키지 기판');label(76,200,i===5?'PCB 위 솔더 접합부 · 외곽과 중앙 높이 비교':'볼 부착 후 BGA 하부 · 솔더볼과 상부 패드');
+  label(110,90,'패키지 기판');label(76,200,i===5?'PCB 위 솔더 접합부 · 좌우 외곽의 간격 비교':'볼 부착 후 BGA 하부 · 솔더볼과 상부 패드');
  }
- const spot=[[515,137],[295,136],[160,144],[97,150],[135,139],[477,150]][i];
+ const spot=[[515,137],[295,136],[160,144],[97,150],[135,139],[439,140]][i];
  c.strokeStyle='#bb3c4c';c.lineWidth=3;c.beginPath();c.arc(...spot,20,0,Math.PI*2);c.stroke();
+ if(i===5){c.beginPath();c.arc(135,140,20,0,Math.PI*2);c.stroke();}
  c.fillStyle='#173955';c.font='bold 20px sans-serif';c.fillText(profile()[5],28,38);
 }
 function showSample(){
