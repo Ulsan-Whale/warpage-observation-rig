@@ -318,7 +318,7 @@
       <div class="kpi"><div class="k-label">경과 시간</div><div class="k-val" id="live_kpi_t">0.0 min</div></div>
       <div class="kpi"><div class="k-label">가열 블록 (CH1)</div><div class="k-val" id="live_kpi_blk">25.0 °C</div></div>
       <div class="kpi"><div class="k-label">시편 온도 (CH3)</div><div class="k-val" id="live_kpi_spc">25.0 °C</div></div>
-      <div class="kpi"><div class="k-label">실시간 순수 휨 (W)</div><div class="k-val" id="live_kpi_w">0.0000 mm</div></div>
+      <div class="kpi"><div class="k-label">실시간 순수 휨 (W)</div><div class="k-val" id="live_kpi_w">0.0000 mm</div><small id="liveGap"></small></div>
     </div>
 
     <section class="card edu" aria-label="실시간 인터록 시험">
@@ -387,7 +387,7 @@
             <option value="3">위상 Step 3 (270°)</option>
           </select>
         </div>
-        <canvas class="report-cv" id="cv_res_moire" width="560" height="270"></canvas>
+        <canvas class="report-cv" id="cv_res_moire" width="560" height="270"></canvas><h3>네 영상으로 복원한 높이 지도</h3><canvas id="recovered" style="width:100%;max-width:280px;image-rendering:pixelated"></canvas><p id="opticsReadout"></p><p id="gapSummary"></p><small>간극은 Rev.B Si/Cu 모서리 상승 비례식을 적용한 추정치입니다. 다른 시편에는 같은 비율을 가정합니다.</small><details><summary>PNG 네 장으로 복원</summary><p>같은 시편 영역을 잘라 정렬한 영상, 한 주기 높이 0.25 mm, 인접 픽셀 높이차 0.125 mm 미만 조건입니다.</p><label>0° <input type="file" id="png0" accept="image/png"></label><label>90° <input type="file" id="png1" accept="image/png"></label><label>180° <input type="file" id="png2" accept="image/png"></label><label>270° <input type="file" id="png3" accept="image/png"></label><button id="loadPhaseFiles">높이 지도 복원</button></details>
       </div>
 
       <div class="chart-box">
@@ -1045,8 +1045,52 @@ function drawLineChart(canvasId, xArr, seriesList, maxIdx) {
   }
 }
 
+function clearance(gap,w) {
+  return gap - 0.45 - 0.20 - 0.82*Math.abs(w)/0.96114;
+}
+function clearanceText(gap,w) {
+  const g=clearance(gap,w);
+  return (g<=0?'간섭 예측':g<1.5?'간극 경고':'기준 이상')+' · '+g.toFixed(3)+' mm';
+}
+function recoverFour(frames,nx,ny) {
+  const n=nx*ny, z=new Float64Array(n),x=new Float64Array(n),y=new Float64Array(n);
+  const tau=2*Math.PI;
+  for(let k=0;k<n;k++){
+    const a=frames[0][k]-frames[2][k], b=frames[3][k]-frames[1][k];
+    if(Math.hypot(a,b)<8)throw Error('밝기 대비가 낮습니다. 시편 영역만 잘라 같은 크기의 네 영상을 선택하세요.');
+    let h=Math.atan2(b,a)/tau;
+    if(k){const near=k%nx?k-1:k-nx;h+=Math.round(z[near]-h);}
+    z[k]=h;x[k]=k%nx;y[k]=Math.floor(k/nx);
+  }
+  return removePlane2D(x,y,z.map(v=>v*0.25),nx,ny);
+}
+function plotRecovered(frames,nx,ny,model){
+ const r=recoverFour(frames,nx,ny);
+ const cv=el('recovered');cv.width=nx;cv.height=ny;
+ const ctx=cv.getContext('2d'),img=ctx.createImageData(nx,ny);
+ r.Zcorr.forEach((v,k)=>{const f=(v-r.zmin)/(r.W||1);img.data.set([250*f,65+100*(1-Math.abs(2*f-1)),230*(1-f),255],4*k);});
+ ctx.putImageData(img,0,0);
+ el('opticsReadout').textContent='복원 W '+r.W.toFixed(5)+' mm · 높이 범위 '+r.zmin.toFixed(4)+' ~ '+r.zmax.toFixed(4)+' mm (파랑 → 빨강)'+(model==null?'':' · 모델 W '+model.toFixed(5)+' mm · 차이 '+((r.W-model)*1000).toFixed(2)+' µm');
+}
+async function loadPhaseFiles(){
+ try{
+ const frames=[];let nx,ny;
+ for(let i=0;i<4;i++){
+  const file=el('png'+i).files[0];if(!file)throw Error('위상 순서대로 PNG 네 장을 선택하세요.');
+  const bmp=await createImageBitmap(file);
+  try{
+  if(i&&(bmp.width!==nx||bmp.height!==ny))throw Error('네 영상의 크기가 달라요.');
+  nx=bmp.width;ny=bmp.height;if(nx<2||ny<2||nx*ny>4000000)throw Error('2×2 이상, 400만 픽셀 이하 영상을 사용하세요.');
+  const cv=document.createElement('canvas');cv.width=nx;cv.height=ny;const ctx=cv.getContext('2d');ctx.drawImage(bmp,0,0);const rgba=ctx.getImageData(0,0,nx,ny).data;
+  frames.push(Uint8Array.from({length:nx*ny},(_,k)=>Math.round(.299*rgba[4*k]+.587*rgba[4*k+1]+.114*rgba[4*k+2])));
+  }finally{bmp.close();}
+ }
+ plotRecovered(frames,nx,ny,null);
+ }catch(e){el('recovered').width=1;el('opticsReadout').textContent=e.message;}
+}
+
 function drawMoireCanvas(canvasId, Zraw, gN, phaseStep, specType) {
-  var cv = document.getElementById(canvasId), ctx = cv.getContext("2d"), W = cv.width, H = cv.height;
+  var cv = canvasId ? document.getElementById(canvasId) : document.createElement("canvas"), ctx = cv.getContext("2d"), W = cv.width, H = cv.height;
   ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, H);
   var pad = 20, box = Math.min(W - pad * 2, H - pad * 2);
   var ox = Math.floor((W - box) / 2), oy = Math.floor((H - box) / 2);
@@ -1068,6 +1112,7 @@ function drawMoireCanvas(canvasId, Zraw, gN, phaseStep, specType) {
   }
   var off = document.createElement("canvas"); off.width = gN; off.height = gN;
   off.getContext("2d").putImageData(img, 0, 0);
+  if (!canvasId) return Uint8Array.from({length:gN*gN},(_,k)=>img.data[4*k]);
   ctx.drawImage(off, ox, oy, box, box);
   ctx.strokeStyle = "#334155"; ctx.strokeRect(ox, oy, box, box);
 }
@@ -1169,6 +1214,7 @@ function renderLiveFrame(idx) {
   document.getElementById("live_kpi_w").textContent = curW.toFixed(4) + " mm";
 
   var phaseStep = Math.floor(idx / 12) % 4;
+  el("liveGap").textContent="예측 간극 "+clearanceText(d.params.gap,curW);
   sceneUpdate(blk, spc, curW, d.params.gap, d.params.specType, phaseStep);
 
   drawLineChart("cv_live_chart", d.tArr, [
@@ -1208,6 +1254,7 @@ function reportIndex(d){
   return d.nPts-1;
 }
 let reportShape;
+el('loadPhaseFiles').onclick=loadPhaseFiles;
 el('reportFrame').onchange=()=>renderFinalResults();
 function renderFinalResults() {
   if(!simData.reportOpened){
@@ -1237,6 +1284,10 @@ function renderFinalResults() {
   ]);
 
   var phase = parseInt(document.getElementById("res_phase").value, 10);
+  const frames=[0,1,2,3].map(k=>drawMoireCanvas(null,d.Zraw,d.gN,k,d.params.specType));
+  plotRecovered(frames,d.gN,d.gN,d.W);
+  let worst=0;for(let k=1;k<d.wArr.length;k++)if(Math.abs(d.wArr[k])>Math.abs(d.wArr[worst]))worst=k;
+  el("gapSummary").textContent="모델 예측 간극 · 현재 "+clearanceText(d.params.gap,d.wArr[idx])+" / 운전 중 최소 "+clearanceText(d.params.gap,d.wArr[worst])+" ("+d.tArr[worst].toFixed(2)+"분)";
   drawMoireCanvas("cv_res_moire", d.Zraw, d.gN, phase, d.params.specType);
   draw3DFixedSurface("cv_res_3d", d.X, d.Y, d.Zcorr, d.gN, d.gN, d.W);
 
@@ -1424,4 +1475,5 @@ sceneUpdate(25, 25, 0.0, 3.0, "opaque", 0);
 </script>
 </body>
 </html>
+
 
