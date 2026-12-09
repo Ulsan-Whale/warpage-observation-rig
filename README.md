@@ -23,7 +23,7 @@
 
 반도체 패키징 공정에서 발생하는 열변형(**Warpage**) 현상을 교육·실습 환경에서 직관적으로 관찰하고 정량적으로 분석하기 위한 **Si/Cu 이중층 기반 CAD 설계, 열·열변형 해석 및 계측·시뮬레이션 소프트웨어 저장소**입니다.
 
-- **팀원**: 20221253 양선형 · 20221007 강진우
+- **팀원**: 양선형 · 강진우
 - **대상 시편 기준**: $30 \times 30 \times 0.6\text{ mm}$ ($\text{Si } 0.3\text{ mm} / \text{Cu } 0.3\text{ mm}$)
 - **핵심 관측 구성**: 상부 수직 카메라 `C` (4단계 위상 이동 섀도 모아레) + 직교 측면 카메라 `A` · `B` (가장자리 실루엣 편차 $\delta h$)
 
@@ -67,8 +67,19 @@ warpage-observation-rig/
 
 
 
-## 최종 재현 자료
-[확장판](https://warpage-education-lab.browncrown64.chatgpt.site/) · [시뮬레이터 소스](education/index.html) · [가공도](cad-fem/RevC_DFM.pdf) · [제어 펌웨어와 호스트 테스트](firmware)
+## 최종 제출 및 재현 자료
+
+| 자료 | 링크 |
+| --- | --- |
+| V4 교육용 시뮬레이터 확장판 | [공개 시뮬레이터](https://warpage-education-lab.browncrown64.chatgpt.site/) · [단독 실행 HTML](education/index.html) |
+| 설계·발표 문서 | [최종보고서 공개본](docs/final/final-report.md) · [발표 순서와 슬라이드 노트](docs/final/final-presentation.md) · [GitHub 협업보고서 공개본](docs/final/github-collaboration.md) |
+| 설계 자료 | [가공·상세도 7쪽](cad-fem/RevC_DFM.pdf) |
+| 제어 코드 | [펌웨어와 호스트 시험](firmware) · [Uno 컴파일 및 호스트 시험 통과 로그](https://github.com/Ulsan-Whale/warpage-observation-rig/actions/runs/48252693452) |
+| 변경 이력 | [최종 제출 PR #19](https://github.com/Ulsan-Whale/warpage-observation-rig/pull/19) |
+
+공개 확장판의 리플로 245 °C 조건에서 30분 종료 시편 온도는 P 모드 236.8 °C, PI 모드 244.7 °C입니다. 두 수치는 시뮬레이션 결과입니다. 보드 구동, 실물 가열 시험, 제안 가공 치수를 적용한 Fusion 재해석은 미실시 상태입니다.
+
+### 트러블슈팅 Issue
 
 - [#4 [Rev.B] 지지대 구속 효과와 접촉 열저항 효과가 섞임](https://github.com/Ulsan-Whale/warpage-observation-rig/issues/4)
 - [#5 [Rev.C] MACOR 전면 판으로 교체하면 하부 전도가 오히려 증가](https://github.com/Ulsan-Whale/warpage-observation-rig/issues/5)
