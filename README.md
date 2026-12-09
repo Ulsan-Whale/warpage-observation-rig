@@ -27,6 +27,7 @@
 | 자료 | 링크 |
 | --- | --- |
 | 설계·발표 문서 | [최종보고서 공개본](docs/final/final-report.md) · [발표 순서와 슬라이드 노트](docs/final/final-presentation.md) · [GitHub 협업보고서 공개본](docs/final/github-collaboration.md) |
+| 음성 설명 영상 | [시뮬레이터 시연 MP4 · 2분 10초](media/음성설명_시뮬레이션_영상.mp4) |
 | 설계 자료 | [가공·상세도 7쪽](cad-fem/RevC_DFM.pdf) |
 | 제어 코드 | [펌웨어와 호스트 시험](firmware) · [Uno 컴파일 및 호스트 시험 통과 로그](https://github.com/Ulsan-Whale/warpage-observation-rig/actions/runs/48252693452) |
 | 변경 이력 | [최종 제출 PR #19](https://github.com/Ulsan-Whale/warpage-observation-rig/pull/19) |
