@@ -1,0 +1,24 @@
+name: Warpage controller compile
+on:
+  push:
+    paths: ['firmware/**', '.github/workflows/warpage-controller.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/setup-arduino-cli@v2
+      - name: Install Uno platform and converters
+        run: |
+          arduino-cli core update-index
+          arduino-cli core install arduino:avr
+          arduino-cli lib install "Adafruit MAX31865 library" "Adafruit MAX31856 Library"
+      - name: Compile for Uno without uploading
+        run: arduino-cli compile --fqbn arduino:avr:uno firmware/warpage_controller
+      - name: Run host controls test
+        run: |
+          g++ -std=c++17 -Wall firmware/test/test_core.cpp firmware/warpage_controller/controller_core.cpp -o /tmp/test_core
+          /tmp/test_core
