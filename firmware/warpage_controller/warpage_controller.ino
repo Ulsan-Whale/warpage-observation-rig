@@ -61,13 +61,26 @@ wr::Inputs readInputs() {
   return in;
 }
 
+// AVR libc's default scanf omits float conversions.
+static bool nextNumber(const char*& cursor, float& value) {
+  while (*cursor == ' ') ++cursor;
+  char* end;
+  value = strtod(cursor, &end);
+  if (end == cursor || *end != ' ' || !isfinite(value)) return false;
+  cursor = end;
+  return true;
+}
+
 void handleCommand(const String& cmd, const wr::Inputs& in) {
-  if (cmd.startsWith("START")) {
-    float t, r, l; char m[4] = {0};
-    if (sscanf(cmd.c_str(), "START %f %f %f %3s", &t, &r, &l, m) == 4) {
+  if (cmd.startsWith("START ")) {
+    float t, r, l;
+    const char* fields = cmd.c_str() + 5;
+    bool valid = nextNumber(fields, t) && nextNumber(fields, r) && nextNumber(fields, l);
+    while (*fields == ' ') ++fields;
+    if (valid && (!strcmp(fields, "P") || !strcmp(fields, "PI"))) {
       params.target_C = t; params.ramp_C_per_min = r; params.block_limit_C = l;
       params.soft_trip_C = l + 25.0f;     // TL1 hardware limit is set above this
-      params.mode = (m[1] == 'I') ? wr::Mode::PI : wr::Mode::P;
+      params.mode = (!strcmp(fields, "PI")) ? wr::Mode::ProportionalIntegral : wr::Mode::P;
       core.start(params, in.t_spec);
       Serial.println(core.state() == wr::State::Running ? "# started" : "# rejected: reset trip first");
     } else {
@@ -105,7 +118,7 @@ void loop() {
     out = core.step(in, CONTROL_MS / 1000.0f);
     Serial.print(core.elapsed_s() / 60.0f, 3); Serial.print(',');
     Serial.print(out.ramp_ref_C, 2); Serial.print(',');
-    Serial.print(params.mode == wr::Mode::PI ? "PI" : "P"); Serial.print(',');
+    Serial.print(params.mode == wr::Mode::ProportionalIntegral ? "PI" : "P"); Serial.print(',');
     Serial.print(out.block_cmd_C, 2); Serial.print(',');
     Serial.print(in.t_block, 2); Serial.print(',');
     Serial.print(in.t_spec, 2); Serial.print(',');

@@ -49,23 +49,23 @@ int main() {
   CHECK(std::fabs(p85.end_ts - 86.89) < 0.3, "P 85 steady %.2f (sim 86.89)", p85.end_ts);
 
   // 2. PI mode removes the offset without large overshoot
-  RunResult i245 = run(Mode::PI, 245, 15, 285, 45);
+  RunResult i245 = run(Mode::ProportionalIntegral, 245, 15, 285, 45);
   CHECK(std::fabs(i245.end_ts - 245) < 0.5, "PI reflow end %.2f", i245.end_ts);
   CHECK(i245.max_ts - 245 < 3.0, "PI reflow overshoot %.2f", i245.max_ts - 245);
   CHECK(i245.max_tb <= 285 + 1.0, "block above limit %.2f", i245.max_tb);
-  RunResult i150 = run(Mode::PI, 150, 10, 200, 45);
+  RunResult i150 = run(Mode::ProportionalIntegral, 150, 10, 200, 45);
   CHECK(std::fabs(i150.end_ts - 150) < 0.5, "PI 150 end %.2f", i150.end_ts);
-  RunResult i85 = run(Mode::PI, 85, 10, 150, 45);
+  RunResult i85 = run(Mode::ProportionalIntegral, 85, 10, 150, 45);
   CHECK(std::fabs(i85.end_ts - 85) < 0.5, "PI 85 end %.2f", i85.end_ts);
   CHECK(i85.max_ts - 85 < 3.0, "PI 85 overshoot %.2f", i85.max_ts - 85);
 
   // 3. Unreachable target: anti-windup keeps duty and block bounded
-  RunResult sat = run(Mode::PI, 300, 15, 285, 60);
+  RunResult sat = run(Mode::ProportionalIntegral, 300, 15, 285, 60);
   CHECK(sat.max_tb <= 286.0, "saturated block %.2f", sat.max_tb);
 
   // 4. E-stop: immediate heater off, latch, reset only after cause cleared and cool
   {
-    ControlCore c; Plant pl; Params p; p.target_C = 85; p.block_limit_C = 150; p.soft_trip_C = 190; p.mode = Mode::PI;
+    ControlCore c; Plant pl; Params p; p.target_C = 85; p.block_limit_C = 150; p.soft_trip_C = 190; p.mode = Mode::ProportionalIntegral;
     c.start(p, 25);
     for (int i = 0; i < 600; ++i) { Output o = c.step(ok(pl), 1); pl.step(o.duty, 1); }
     Inputs in = ok(pl); in.estop = true;

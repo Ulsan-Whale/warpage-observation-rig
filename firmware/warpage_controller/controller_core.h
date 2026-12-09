@@ -11,7 +11,7 @@
 
 namespace wr {
 
-enum class Mode : uint8_t { P = 0, PI = 1 };
+enum class Mode : uint8_t { P = 0, ProportionalIntegral = 1 };
 enum class State : uint8_t { Idle = 0, Running = 1, Tripped = 2 };
 enum class Fault : uint8_t { None = 0, EStop = 1, Door = 2, Sensor = 3, OverTemp = 4 };
 

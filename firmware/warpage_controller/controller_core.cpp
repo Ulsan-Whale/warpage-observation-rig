@@ -66,7 +66,7 @@ Output ControlCore::step(const Inputs& in, float dt_s) {
 
   // ---- outer loop (CH3) -> block command, same law as the simulator
   float err = ref - in.t_spec, cmd;
-  if (p_.mode == Mode::PI) {
+  if (p_.mode == Mode::ProportionalIntegral) {
     if (ramp_done && fabsf(err) <= I_BAND) {
       float next = i_outer_ + KI_PI * err * dt_s;
       float raw_next = ref + KP_PI * err + next;
