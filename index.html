@@ -74,7 +74,6 @@
     align-items: center;
   }
 
-  /* Stage 1 & 2 Setup */
   .setup-wrap { max-width: 960px; margin: 0 auto; }
   .setup-hero { text-align: center; margin-bottom: 18px; }
   .setup-hero h2 { border: none; display: block; font-size: 1.4rem; margin-bottom: 6px; color: var(--text); }
@@ -90,22 +89,9 @@
   }
   .control-group input[type="range"] { padding: 0; }
   .check-row { display: flex; align-items: center; gap: 8px; margin-bottom: 9px; font-size: 0.88rem; font-weight: 600; }
+  .info-list { margin: 0; padding-left: 18px; font-size: 0.86rem; color: #334155; line-height: 1.65; }
 
-  .info-list {
-    margin: 0;
-    padding-left: 18px;
-    font-size: 0.86rem;
-    color: #334155;
-    line-height: 1.65;
-  }
-
-  .nav-bar {
-    margin-top: 20px;
-    display: flex;
-    justify-content: center;
-    gap: 12px;
-    flex-wrap: wrap;
-  }
+  .nav-bar { margin-top: 20px; display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
   .btn-start {
     background: linear-gradient(135deg, #1d4ed8 0%, #0f766e 100%);
     color: #fff; border: none; padding: 13px 36px; font-size: 1.02rem; font-weight: 800;
@@ -117,7 +103,6 @@
     padding: 13px 26px; font-size: 0.96rem; font-weight: 700; border-radius: 10px; cursor: pointer;
   }
 
-  /* Stage 3 Live Simulation */
   .live-top-bar {
     display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
     gap: 12px; margin-bottom: 14px; padding: 12px 16px; background: #fff;
@@ -143,50 +128,22 @@
   }
   .three-viewport:active { cursor: grabbing; }
   .three-hud {
-    position: absolute;
-    top: 10px;
-    left: 10px;
-    background: rgba(15, 23, 42, 0.8);
-    color: #f8fafc;
-    padding: 7px 11px;
-    border-radius: 6px;
-    font-size: 0.78rem;
-    line-height: 1.45;
-    pointer-events: none;
+    position: absolute; top: 10px; left: 10px; z-index: 2;
+    background: rgba(15, 23, 42, 0.8); color: #f8fafc;
+    padding: 7px 11px; border-radius: 6px; font-size: 0.78rem; line-height: 1.45; pointer-events: none;
   }
   .three-hud-right {
-    position: absolute;
-    top: 10px;
-    right: 10px;
-    width: 136px;
-    background: rgba(255, 255, 255, 0.94);
-    border: 1px solid #94a3b8;
-    border-radius: 8px;
-    padding: 6px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
-    pointer-events: none;
+    position: absolute; top: 10px; right: 10px; z-index: 2; width: 136px;
+    background: rgba(255, 255, 255, 0.94); border: 1px solid #94a3b8; border-radius: 8px;
+    padding: 6px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14); pointer-events: none;
   }
-  .three-hud-right .hud-title {
-    font-size: 0.72rem; font-weight: 800; color: #0f172a; margin-bottom: 4px; text-align: center;
-  }
-  .three-hud-right canvas {
-    width: 100%; height: auto; border-radius: 4px; border: 1px solid #cbd5e1;
-  }
-  .three-hud-right .hud-sub {
-    font-size: 0.7rem; color: #1e3a8a; font-weight: 700; margin-top: 4px; text-align: center;
-  }
+  .three-hud-right .hud-title { font-size: 0.72rem; font-weight: 800; color: #0f172a; margin-bottom: 4px; text-align: center; }
+  .three-hud-right canvas { width: 100%; height: auto; border-radius: 4px; border: 1px solid #cbd5e1; }
+  .three-hud-right .hud-sub { font-size: 0.7rem; color: #1e3a8a; font-weight: 700; margin-top: 4px; text-align: center; }
   .three-legend {
-    position: absolute;
-    bottom: 10px;
-    left: 10px;
-    background: rgba(255, 255, 255, 0.88);
-    border: 1px solid #cbd5e1;
-    border-radius: 6px;
-    padding: 5px 10px;
-    font-size: 0.74rem;
-    font-weight: 600;
-    color: #1e293b;
-    pointer-events: none;
+    position: absolute; bottom: 10px; left: 10px; z-index: 2;
+    background: rgba(255, 255, 255, 0.88); border: 1px solid #cbd5e1; border-radius: 6px;
+    padding: 5px 10px; font-size: 0.74rem; font-weight: 600; color: #1e293b; pointer-events: none;
   }
 
   .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
@@ -195,7 +152,6 @@
   .kpi .k-label { font-size: 0.76rem; color: var(--muted); font-weight: 600; }
   .kpi .k-val { font-size: 1.05rem; font-weight: 800; color: var(--primary-dark); margin-top: 3px; }
 
-  /* Stage 4 Results */
   .results-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
   @media (max-width: 860px) { .results-grid { grid-template-columns: 1fr; } }
   .chart-box { border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; background: #fff; }
@@ -219,17 +175,15 @@
     <p>공정 · 시편 선택 → 실험 조건 설정 → 3D 장비 실시간 구동(카메라 A·B·C &amp; 45° 조명) → 결과 리포트</p>
   </div>
   <div class="stepper">
-    <button class="step-pill active" id="pill_1">1. 공정 · 시편</button>
-    <button class="step-pill" id="pill_2">2. 실험 조건</button>
-    <button class="step-pill" id="pill_3">3. 실시간 3D 장비 구동</button>
-    <button class="step-pill" id="pill_4">4. 시뮬레이션 결과 리포트</button>
+    <button type="button" class="step-pill active" id="pill_1">1. 공정 · 시편</button>
+    <button type="button" class="step-pill" id="pill_2">2. 실험 조건</button>
+    <button type="button" class="step-pill" id="pill_3">3. 실시간 3D 장비 구동</button>
+    <button type="button" class="step-pill" id="pill_4">4. 시뮬레이션 결과 리포트</button>
   </div>
 </header>
 
 <main>
-  <!-- =========================================================
-       STAGE 1: 공정 및 시편 · 광학 조건 선택
-       ========================================================= -->
+  <!-- STAGE 1: 공정 및 시편 선택 -->
   <section id="stage1" class="stage active">
     <div class="setup-wrap">
       <div class="setup-hero">
@@ -283,14 +237,12 @@
       </div>
 
       <div class="nav-bar">
-        <button class="btn-start" id="btn_to_stage2">다음: 실험 조건 설정 →</button>
+        <button type="button" class="btn-start" id="btn_to_stage2">다음: 실험 조건 설정 →</button>
       </div>
     </div>
   </section>
 
-  <!-- =========================================================
-       STAGE 2: 열 제어 및 실험 조건 설정
-       ========================================================= -->
+  <!-- STAGE 2: 실험 조건 설정 -->
   <section id="stage2" class="stage">
     <div class="setup-wrap">
       <div class="setup-hero">
@@ -344,15 +296,13 @@
       </div>
 
       <div class="nav-bar">
-        <button class="btn-nav-outline" id="btn_back_to_1">← 1단계: 공정 · 시편</button>
-        <button class="btn-start" id="btn_start">▶ 3단계: 3D 장비 구동 시작하기</button>
+        <button type="button" class="btn-nav-outline" id="btn_back_to_1">← 1단계: 공정 · 시편</button>
+        <button type="button" class="btn-start" id="btn_start">▶ 3단계: 3D 장비 구동 시작하기</button>
       </div>
     </div>
   </section>
 
-  <!-- =========================================================
-       STAGE 3: 실시간 3D 장비 구동
-       ========================================================= -->
+  <!-- STAGE 3: 실시간 3D 장비 구동 -->
   <section id="stage3" class="stage">
     <div class="live-top-bar">
       <div class="progress-wrap">
@@ -365,10 +315,10 @@
         </div>
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button class="btn outline" id="btn_pause">일시정지</button>
-        <button class="btn outline" id="btn_speed">배속: 1x</button>
-        <button class="btn secondary" id="btn_skip">결과 바로보기 ⏭</button>
-        <button class="btn outline" id="btn_back2">조건 다시 설정</button>
+        <button type="button" class="btn outline" id="btn_pause">일시정지</button>
+        <button type="button" class="btn outline" id="btn_speed">배속: 1x</button>
+        <button type="button" class="btn secondary" id="btn_skip">결과 바로보기 ⏭</button>
+        <button type="button" class="btn outline" id="btn_back2">조건 다시 설정</button>
       </div>
     </div>
 
@@ -408,9 +358,7 @@
     </div>
   </section>
 
-  <!-- =========================================================
-       STAGE 4: 최종 결과 리포트
-       ========================================================= -->
+  <!-- STAGE 4: 최종 결과 리포트 -->
   <section id="stage4" class="stage">
     <div class="live-top-bar">
       <div>
@@ -418,9 +366,9 @@
         <div id="res_subtitle" style="font-size:0.84rem; color:#475569; margin-top:2px;"></div>
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button class="btn outline" id="btn_replay">↺ 3D 구동 다시 재생</button>
-        <button class="btn secondary" id="btn_csv">시계열 CSV 다운로드</button>
-        <button class="btn" id="btn_reset">새 조건으로 실험하기</button>
+        <button type="button" class="btn outline" id="btn_replay">↺ 3D 구동 다시 재생</button>
+        <button type="button" class="btn secondary" id="btn_csv">시계열 CSV 다운로드</button>
+        <button type="button" class="btn" id="btn_reset">새 조건으로 실험하기</button>
       </div>
     </div>
 
@@ -470,12 +418,10 @@
   </section>
 </main>
 
-<script type="module">
-import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
-
-// =========================================================
-// Math & Utility
-// =========================================================
+<!-- =========================================================
+     1. 핵심 UI 이동 및 시뮬레이션 로직 (일반 스크립트 — 무조건 즉시 동작)
+     ========================================================= -->
+<script>
 function viridisColor(t) {
   t = Math.max(0, Math.min(1, t));
   return [
@@ -517,9 +463,6 @@ function downloadCSV(filename, text) {
   URL.revokeObjectURL(url);
 }
 
-// =========================================================
-// Process Presets & Simulation Model
-// =========================================================
 var processPresets = {
   std_sicu: { name: "기준 Si/Cu 이중층 열변형", mode: "std", target: 150, limit: 175, ramp: 10, dur: 20, desc: "기준 Si/Cu 이중층(30×30×0.6 mm) — 중앙이 낮고 모서리가 들리는 접시형 열변형을 상부 C와 측면 A·B로 동시 관찰합니다." },
   thinning: { name: "박막화 · 절단 후", mode: "std", target: 80, limit: 150, ramp: 8, dur: 15, desc: "백그라인딩 및 다이싱 이후 얇아진 시편의 자유 가장자리와 지지점 부근 휨 거동을 관찰합니다." },
@@ -535,6 +478,7 @@ var animIdx = 0;
 var animPaused = false;
 var animSpeed = 1;
 var yaw3D = 0.62;
+window.rig3D = null; // Three.js 브릿지 객체
 
 function calcWarpage(spcTemp, liftOff) {
   return 0.96114 * (Math.max(0, spcTemp - 25.0) / (145.8 - 25.0)) * (liftOff ? 0.985 : 1.0);
@@ -597,7 +541,7 @@ function runSimulationModel(p) {
     var va = Zraw[k] * 1000.0, vb = Zraw[k * gN + (gN - 1)] * 1000.0;
     edgeA[k] = va; edgeB[k] = vb;
     if (va < minA) minA = va; if (va > maxA) maxA = va;
-    if (vb < minB) minB = va; if (vb > maxB) maxB = vb;
+    if (vb < minB) minB = vb; if (vb > maxB) maxB = vb;
   }
   var mid = Math.floor(gN / 2);
   var dhA = Math.abs(0.5 * (edgeA[0] + edgeA[gN - 1]) - edgeA[mid]);
@@ -616,303 +560,689 @@ function runSimulationModel(p) {
   };
 }
 
-// =========================================================
-// Three.js Detailed 3D Enclosure + Side Cameras A/B + Lighting
-// =========================================================
-var container3D = document.getElementById("three_container");
-var scene = new THREE.Scene();
-scene.background = new THREE.Color(0xdbe2ea);
-
-var camera3D = new THREE.PerspectiveCamera(35, (container3D.clientWidth || 720) / 460, 0.1, 100);
-camera3D.position.set(0.85, 2.25, 10.6);
-camera3D.lookAt(0, 0.52, 0);
-
-var renderer3D = new THREE.WebGLRenderer({ antialias: true });
-renderer3D.setSize(container3D.clientWidth || 720, 460);
-renderer3D.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-renderer3D.shadowMap.enabled = true;
-renderer3D.shadowMap.type = THREE.PCFSoftShadowMap;
-renderer3D.toneMapping = THREE.ACESFilmicToneMapping;
-renderer3D.toneMappingExposure = 1.08;
-container3D.appendChild(renderer3D.domElement);
-
-// Lab Studio Lights
-var hemiLight = new THREE.HemisphereLight(0xffffff, 0x64748b, 1.05);
-hemiLight.position.set(0, 10, 0);
-scene.add(hemiLight);
-
-var dirLight = new THREE.DirectionalLight(0xffffff, 1.45);
-dirLight.position.set(5.5, 9.0, 6.5);
-dirLight.castShadow = true;
-scene.add(dirLight);
-
-var fillLight = new THREE.DirectionalLight(0xe2e8f0, 0.65);
-fillLight.position.set(-5.5, 3.5, 4.5);
-scene.add(fillLight);
-
-var rigGroup = new THREE.Group();
-scene.add(rigGroup);
-
-// Optical Breadboard / Lab Table Surface
-var benchMesh = new THREE.Mesh(
-  new THREE.BoxGeometry(16, 0.22, 8.5),
-  new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.72, metalness: 0.08 })
-);
-benchMesh.position.set(0, -2.06, -0.4);
-benchMesh.receiveShadow = true;
-rigGroup.add(benchMesh);
-
-var steelMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.76, roughness: 0.28 });
-var darkChassisMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.45, roughness: 0.52 });
-var camBodyMat = new THREE.MeshStandardMaterial({ color: 0x1e3a5f, metalness: 0.55, roughness: 0.35 });
-var lensMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.7, roughness: 0.22 });
-var accentRingMat = new THREE.MeshStandardMaterial({ color: 0x0ea5e9, metalness: 0.4, roughness: 0.3 });
-
-// Helper: Label Badge Texture
-function makeBadgeMat(text, bgColor) {
-  var cv = document.createElement("canvas");
-  cv.width = 128; cv.height = 64;
-  var ctx = cv.getContext("2d");
-  ctx.fillStyle = bgColor || "#0f172a";
-  ctx.fillRect(0, 0, 128, 64);
-  ctx.strokeStyle = "#38bdf8";
-  ctx.lineWidth = 4;
-  ctx.strokeRect(2, 2, 124, 60);
-  ctx.fillStyle = "#ffffff";
-  ctx.font = "bold 30px sans-serif";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillText(text, 64, 34);
-  return new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv) });
+function goStage(num) {
+  [1, 2, 3, 4].forEach(function(n) {
+    document.getElementById("stage" + n).classList.toggle("active", n === num);
+    var pill = document.getElementById("pill_" + n);
+    pill.classList.remove("active", "done");
+    if (n === num) pill.classList.add("active");
+    else if (n < num) pill.classList.add("done");
+  });
+  if (num === 3 && window.rig3D) {
+    window.rig3D.resize();
+  }
 }
 
-// Lower Control Cabinet
-var lowerCabinet = new THREE.Mesh(new THREE.BoxGeometry(4.4, 1.35, 3.1), darkChassisMat);
-lowerCabinet.position.set(0, -1.28, 0);
-lowerCabinet.castShadow = true;
-lowerCabinet.receiveShadow = true;
-rigGroup.add(lowerCabinet);
-
-// Power Switch & E-Stop
-var swMesh = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.34, 0.12), new THREE.MeshStandardMaterial({ color: 0x0f172a }));
-swMesh.position.set(-1.65, -1.28, 1.58);
-rigGroup.add(swMesh);
-
-var estopYellow = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.08, 24), new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.4 }));
-estopYellow.rotation.x = Math.PI / 2;
-estopYellow.position.set(1.52, -1.28, 1.58);
-rigGroup.add(estopYellow);
-
-var estopRed = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.14, 24), new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.35 }));
-estopRed.rotation.x = Math.PI / 2;
-estopRed.position.set(1.52, -1.28, 1.62);
-rigGroup.add(estopRed);
-
-// Digital LCD Display
-var lcdCanvas = document.createElement("canvas");
-lcdCanvas.width = 256; lcdCanvas.height = 128;
-var lcdCtx = lcdCanvas.getContext("2d");
-var lcdTex = new THREE.CanvasTexture(lcdCanvas);
-var lcdScreen = new THREE.Mesh(new THREE.PlaneGeometry(1.38, 0.68), new THREE.MeshBasicMaterial({ map: lcdTex }));
-lcdScreen.position.set(-0.05, -1.28, 1.56);
-rigGroup.add(lcdScreen);
-
-function updateLCDTexture(blk, spc, wMm) {
-  lcdCtx.fillStyle = "#062033";
-  lcdCtx.fillRect(0, 0, 256, 128);
-  lcdCtx.strokeStyle = "#38bdf8";
-  lcdCtx.lineWidth = 4;
-  lcdCtx.strokeRect(4, 4, 248, 120);
-
-  lcdCtx.fillStyle = "#7dd3fc";
-  lcdCtx.font = "bold 20px monospace";
-  lcdCtx.fillText("BLK (CH1)   SPC (CH3)", 16, 34);
-
-  lcdCtx.fillStyle = "#fde047";
-  lcdCtx.font = "bold 34px monospace";
-  lcdCtx.fillText(blk.toFixed(0).padStart(3, " ") + "°C", 16, 76);
-
-  lcdCtx.fillStyle = "#4ade80";
-  lcdCtx.fillText(spc.toFixed(0).padStart(3, " ") + "°C", 142, 76);
-
-  lcdCtx.fillStyle = "#e2e8f0";
-  lcdCtx.font = "bold 18px monospace";
-  lcdCtx.fillText("WARPAGE W: " + wMm.toFixed(3) + " mm", 16, 110);
-  lcdTex.needsUpdate = true;
+function syncSetupLabels() {
+  var p = getSetupParams();
+  document.getElementById("lbl_target").textContent = p.targetT + " °C";
+  document.getElementById("lbl_limit").textContent = p.limitT + " °C";
+  document.getElementById("lbl_ramp").textContent = p.ramp + " °C/min";
+  document.getElementById("lbl_dur").textContent = p.dur + " min";
+  document.getElementById("lbl_gap").textContent = p.gap.toFixed(1) + " mm";
+  document.getElementById("lbl_tc").textContent = p.tcForce.toFixed(1) + " mN";
+  var specNames = { opaque: "기준 불투명 시편", transparent: "무처리 투명 시편", coated: "투명 시편 + 백색 무광 코팅" };
+  var proc = processPresets[p.process] || processPresets.std_sicu;
+  document.getElementById("process_desc_box").textContent = "선택 공정: " + proc.desc;
+  document.getElementById("setup_preview").textContent =
+    "최종 설정 요약: [" + proc.name + "] · " + specNames[p.specType] + " · 목표 " + p.targetT + "°C · 관찰 " + p.dur + "분 · 격자 간극 " + p.gap.toFixed(1) + " mm";
 }
 
-// Glass Material (Front, Top, Side Windows)
-var glassMat = new THREE.MeshPhysicalMaterial({
-  color: 0xe0f2fe,
-  transparent: true,
-  opacity: 0.18,
-  roughness: 0.08,
-  metalness: 0.05,
-  reflectivity: 0.9,
-  depthWrite: false
+function drawLineChart(canvasId, xArr, seriesList, maxIdx) {
+  var cv = document.getElementById(canvasId), ctx = cv.getContext("2d"), W = cv.width, H = cv.height;
+  ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, H);
+  var limitCount = (typeof maxIdx === "number") ? Math.max(2, maxIdx + 1) : xArr.length;
+  var padL = 52, padR = 16, padT = 16, padB = 30, plotW = W - padL - padR, plotH = H - padT - padB;
+  var xmin = xArr[0], xmax = xArr[xArr.length - 1], ymin = Infinity, ymax = -Infinity;
+  for (var s = 0; s < seriesList.length; s++) {
+    var d = seriesList[s].data;
+    for (var i = 0; i < d.length; i++) { if (d[i] < ymin) ymin = d[i]; if (d[i] > ymax) ymax = d[i]; }
+  }
+  if (Math.abs(ymax - ymin) < 1e-6) { ymin -= 1; ymax += 1; }
+  var yp = (ymax - ymin) * 0.08; ymin -= yp; ymax += yp;
+
+  ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 1; ctx.font = "11px sans-serif"; ctx.fillStyle = "#475569";
+  for (var g = 0; g <= 4; g++) {
+    var yv = ymin + ((ymax - ymin) * g) / 4, py = padT + plotH - (plotH * g) / 4;
+    ctx.beginPath(); ctx.moveTo(padL, py); ctx.lineTo(padL + plotW, py); ctx.stroke();
+    ctx.fillText(yv.toFixed(1), 6, py + 4);
+  }
+  for (var g = 0; g <= 4; g++) {
+    var xv = xmin + ((xmax - xmin) * g) / 4, px = padL + (plotW * g) / 4;
+    ctx.beginPath(); ctx.moveTo(px, padT); ctx.lineTo(px, padT + plotH); ctx.stroke();
+    ctx.fillText(xv.toFixed(1), px - 10, H - 10);
+  }
+  ctx.strokeStyle = "#64748b"; ctx.strokeRect(padL, padT, plotW, plotH);
+
+  for (var idx = 0; idx < seriesList.length; idx++) {
+    var ser = seriesList[idx];
+    ctx.save(); ctx.strokeStyle = ser.color; ctx.lineWidth = 2.4; ctx.setLineDash(ser.dash || []);
+    ctx.beginPath();
+    for (var i = 0; i < limitCount; i++) {
+      var px = padL + ((xArr[i] - xmin) / (xmax - xmin || 1)) * plotW;
+      var py = padT + plotH - ((ser.data[i] - ymin) / (ymax - ymin)) * plotH;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke(); ctx.restore();
+    ctx.fillStyle = ser.color; ctx.fillRect(padL + 10, padT + 10 + idx * 16, 14, 3);
+    ctx.fillStyle = "#0f172a"; ctx.fillText(ser.label, padL + 28, padT + 14 + idx * 16);
+  }
+}
+
+function drawMoireCanvas(canvasId, Zraw, gN, phaseStep, specType) {
+  var cv = document.getElementById(canvasId), ctx = cv.getContext("2d"), W = cv.width, H = cv.height;
+  ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, H);
+  var pad = 20, box = Math.min(W - pad * 2, H - pad * 2);
+  var ox = Math.floor((W - box) / 2), oy = Math.floor((H - box) / 2);
+
+  var contrast = specType === "transparent" ? 0.22 : (specType === "coated" ? 0.86 : 0.94);
+  var offset = specType === "transparent" ? 0.68 : 0.50;
+  var ghost = specType === "transparent" ? 0.09 : 0.0;
+
+  var img = ctx.createImageData(gN, gN);
+  for (var j = 0; j < gN; j++) {
+    for (var i = 0; i < gN; i++) {
+      var z = Zraw[(gN - 1 - j) * gN + i];
+      var ph = (2 * Math.PI / 0.25) * z + 0.5 * Math.PI * phaseStep;
+      var ph2 = (2 * Math.PI / 0.25) * (z - 0.6) + 0.5 * Math.PI * phaseStep;
+      var val = Math.max(0, Math.min(1, offset + 0.5 * contrast * Math.cos(ph) + ghost * Math.cos(ph2)));
+      var g = Math.round(255 * val), p = (j * gN + i) * 4;
+      img.data[p] = g; img.data[p + 1] = g; img.data[p + 2] = g; img.data[p + 3] = 255;
+    }
+  }
+  var off = document.createElement("canvas"); off.width = gN; off.height = gN;
+  off.getContext("2d").putImageData(img, 0, 0);
+  ctx.drawImage(off, ox, oy, box, box);
+  ctx.strokeStyle = "#334155"; ctx.strokeRect(ox, oy, box, box);
+}
+
+function drawHudMoireFallback(curW, phaseStep, specType) {
+  var hudCv = document.getElementById("cv_hud_moire");
+  var ctx = hudCv.getContext("2d");
+  var N = 120, img = ctx.createImageData(N, N);
+  var contrast = specType === "transparent" ? 0.24 : (specType === "coated" ? 0.88 : 0.96);
+  var offset = specType === "transparent" ? 0.68 : 0.50;
+  var ghost = specType === "transparent" ? 0.09 : 0.0;
+  for (var j = 0; j < N; j++) {
+    var y = -15.0 + (30.0 * j) / (N - 1);
+    for (var i = 0; i < N; i++) {
+      var x = -15.0 + (30.0 * i) / (N - 1);
+      var zMm = curW * ((x * x + y * y) / 450.0 - 0.5);
+      var ph = (2 * Math.PI / 0.25) * zMm + 0.5 * Math.PI * phaseStep;
+      var ph2 = (2 * Math.PI / 0.25) * (zMm - 0.6) + 0.5 * Math.PI * phaseStep;
+      var val = Math.max(0, Math.min(1, offset + 0.5 * contrast * Math.cos(ph) + ghost * Math.cos(ph2)));
+      var g = Math.round(255 * val), p = (j * N + i) * 4;
+      img.data[p] = g; img.data[p + 1] = g; img.data[p + 2] = g; img.data[p + 3] = 255;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+}
+
+function draw3DFixedSurface(canvasId, X, Y, Z, nx, ny, Wval) {
+  var cv = document.getElementById(canvasId), ctx = cv.getContext("2d"), W = cv.width, H = cv.height;
+  ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, H);
+  var step = 3, mX = Math.floor((nx - 1) / step), mY = Math.floor((ny - 1) / step);
+  var ca = Math.cos(yaw3D), sa = Math.sin(yaw3D), tilt = 0.52, zScale = 75.0;
+  function proj(x, y, z) {
+    var rx = x * ca - y * sa, ry = x * sa + y * ca;
+    return { sx: W * 0.48 + rx * 8.2, sy: H * 0.58 + ry * 8.2 * tilt - z * zScale, depth: ry };
+  }
+  ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
+  var b0 = proj(-15, -15, 0), b1 = proj(15, -15, 0), b2 = proj(15, 15, 0), b3 = proj(-15, 15, 0);
+  ctx.beginPath(); ctx.moveTo(b0.sx, b0.sy); ctx.lineTo(b1.sx, b1.sy); ctx.lineTo(b2.sx, b2.sy); ctx.lineTo(b3.sx, b3.sy); ctx.closePath(); ctx.stroke(); ctx.setLineDash([]);
+
+  var scaleMin = -0.50, scaleMax = 0.50, span = scaleMax - scaleMin;
+  var quads = [];
+  for (var j = 0; j < mY; j++) {
+    for (var i = 0; i < mX; i++) {
+      var i0 = i * step, i1 = (i + 1) * step, j0 = j * step, j1 = (j + 1) * step;
+      var k00 = j0 * nx + i0, k10 = j0 * nx + i1, k11 = j1 * nx + i1, k01 = j1 * nx + i0;
+      var p00 = proj(X[k00], Y[k00], Z[k00]), p10 = proj(X[k10], Y[k10], Z[k10]), p11 = proj(X[k11], Y[k11], Z[k11]), p01 = proj(X[k01], Y[k01], Z[k01]);
+      var zAvg = 0.25 * (Z[k00] + Z[k10] + Z[k11] + Z[k01]);
+      quads.push({ pts: [p00, p10, p11, p01], depth: 0.25 * (p00.depth + p10.depth + p11.depth + p01.depth), t: (zAvg - scaleMin) / span });
+    }
+  }
+  quads.sort(function(a, b) { return a.depth - b.depth; });
+  for (var q = 0; q < quads.length; q++) {
+    var item = quads[q], rgb = viridisColor(item.t);
+    ctx.fillStyle = "rgb(" + rgb[0] + "," + rgb[1] + "," + rgb[2] + ")";
+    ctx.strokeStyle = "rgba(15,23,42,0.22)"; ctx.lineWidth = 0.6;
+    ctx.beginPath(); ctx.moveTo(item.pts[0].sx, item.pts[0].sy); ctx.lineTo(item.pts[1].sx, item.pts[1].sy); ctx.lineTo(item.pts[2].sx, item.pts[2].sy); ctx.lineTo(item.pts[3].sx, item.pts[3].sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+  }
+  for (var y = 0; y < 120; y++) {
+    var rgb = viridisColor(1 - y / 119);
+    ctx.fillStyle = "rgb(" + rgb[0] + "," + rgb[1] + "," + rgb[2] + ")"; ctx.fillRect(W - 48, 36 + y, 10, 1.5);
+  }
+  ctx.strokeStyle = "#475569"; ctx.strokeRect(W - 48, 36, 10, 120);
+  ctx.fillStyle = "#0f172a"; ctx.font = "10px sans-serif";
+  ctx.fillText("+500μm", W - 56, 30);
+  ctx.fillText("-500μm", W - 56, 170);
+  ctx.fillText("순수 휨 W = " + Wval.toFixed(4) + " mm (고정 ±0.5mm · 마우스 드래그 회전)", 14, 18);
+}
+
+function renderLiveFrame(idx) {
+  var d = simData;
+  var tm = d.tArr[idx], blk = d.blkArr[idx], spc = d.spcArr[idx], curW = d.wArr[idx];
+  var pct = Math.round((idx / (d.nPts - 1)) * 100);
+
+  document.getElementById("live_time_text").textContent = tm.toFixed(1) + " / " + d.params.dur.toFixed(1) + " min (" + pct + "%)";
+  document.getElementById("live_progress").style.width = pct + "%";
+  document.getElementById("live_kpi_t").textContent = tm.toFixed(1) + " min";
+  document.getElementById("live_kpi_blk").textContent = blk.toFixed(1) + " °C";
+  document.getElementById("live_kpi_spc").textContent = spc.toFixed(1) + " °C";
+  document.getElementById("live_kpi_w").textContent = curW.toFixed(4) + " mm";
+
+  var phaseStep = Math.floor(idx / 12) % 4;
+  document.getElementById("hud_w_label").textContent = "W = " + curW.toFixed(4) + " mm";
+  document.getElementById("three_hud_info").innerHTML =
+    "시편 온도: <strong>" + spc.toFixed(1) + " °C</strong> · 블록: <strong>" + blk.toFixed(1) + " °C</strong><br/>" +
+    "순수 휨 W: <strong>" + curW.toFixed(4) + " mm</strong> · 위상 Step " + phaseStep;
+
+  if (window.rig3D) {
+    window.rig3D.update(blk, spc, curW, d.params.gap, d.params.specType, phaseStep);
+  } else {
+    drawHudMoireFallback(curW, phaseStep, d.params.specType);
+  }
+
+  drawLineChart("cv_live_chart", d.tArr, [
+    { data: d.refArr, color: "#475569", dash: [5, 4], label: "목표 온도 (°C)" },
+    { data: d.blkArr, color: "#dc2626", dash: [], label: "가열 블록 CH1 (°C)" },
+    { data: d.spcArr, color: "#1d4ed8", dash: [], label: "시편 온도 CH3 (°C)" }
+  ], idx);
+}
+
+function startLivePlayback() {
+  if (animTimer) clearInterval(animTimer);
+  animIdx = 0;
+  animPaused = false;
+  document.getElementById("btn_pause").textContent = "일시정지";
+  goStage(3);
+  renderLiveFrame(0);
+
+  animTimer = setInterval(function() {
+    if (animPaused) return;
+    animIdx += animSpeed;
+    if (animIdx >= simData.nPts - 1) {
+      animIdx = simData.nPts - 1;
+      renderLiveFrame(animIdx);
+      clearInterval(animTimer);
+      animTimer = null;
+      setTimeout(function() {
+        renderFinalResults();
+        goStage(4);
+      }, 450);
+    } else {
+      renderLiveFrame(animIdx);
+    }
+  }, 45);
+}
+
+function renderFinalResults() {
+  var d = simData;
+  var finalBlk = d.blkArr[d.nPts - 1], finalSpc = d.spcArr[d.nPts - 1];
+  var specNames = { opaque: "기준 불투명 시편", transparent: "무처리 투명 시편", coated: "투명 시편 + 백색 무광 코팅" };
+  var proc = processPresets[d.params.process] || processPresets.std_sicu;
+
+  document.getElementById("res_subtitle").textContent =
+    proc.name + " · 목표 온도 " + d.params.targetT + "°C · 관찰 시간 " + d.params.dur + "분 · 격자 간극 " + d.params.gap.toFixed(1) + " mm · " + specNames[d.params.specType];
+
+  document.getElementById("res_kpi_blk").textContent = finalBlk.toFixed(1) + " °C";
+  document.getElementById("res_kpi_spc").textContent = finalSpc.toFixed(1) + " °C";
+  document.getElementById("res_kpi_w").textContent = d.W.toFixed(4) + " mm";
+  document.getElementById("res_kpi_dh").textContent = d.dhA.toFixed(0) + " / " + d.dhB.toFixed(0) + " μm";
+
+  drawLineChart("cv_res_temp", d.tArr, [
+    { data: d.refArr, color: "#475569", dash: [5, 4], label: "목표 온도" },
+    { data: d.blkArr, color: "#dc2626", dash: [], label: "블록 (CH1)" },
+    { data: d.spcArr, color: "#1d4ed8", dash: [], label: "시편 (CH3)" }
+  ]);
+
+  var phase = parseInt(document.getElementById("res_phase").value, 10);
+  drawMoireCanvas("cv_res_moire", d.Zraw, d.gN, phase, d.params.specType);
+  draw3DFixedSurface("cv_res_3d", d.X, d.Y, d.Zcorr, d.gN, d.gN, d.W);
+
+  var xg = new Float64Array(d.gN);
+  for (var k = 0; k < d.gN; k++) xg[k] = -15.0 + (30.0 * k) / (d.gN - 1);
+  drawLineChart("cv_res_edge", xg, [
+    { data: d.edgeA, color: "#0f172a", dash: [], label: "카메라 A(-Y) 보정 δh = " + d.dhA.toFixed(0) + " μm" },
+    { data: d.edgeB, color: "#d97706", dash: [5, 4], label: "카메라 B(+X) 보정 δh = " + d.dhB.toFixed(0) + " μm" }
+  ]);
+
+  var cvC = document.getElementById("cv_res_compare"), ctxC = cvC.getContext("2d");
+  ctxC.fillStyle = "#ffffff"; ctxC.fillRect(0, 0, cvC.width, cvC.height);
+  var modes = [
+    { name: "1. 기준 불투명 시편 (명암비 0.94)", c: 0.94, o: 0.50, g: 0.00, ox: 70 },
+    { name: "2. 무처리 투명 시편 (이중 반사 · 명암비 0.22)", c: 0.22, o: 0.68, g: 0.09, ox: 455 },
+    { name: "3. 투명 + 백색 무광 코팅 (명암비 0.86)", c: 0.86, o: 0.50, g: 0.00, ox: 840 }
+  ];
+  var sN = 80;
+  for (var mIdx = 0; mIdx < modes.length; mIdx++) {
+    var m = modes[mIdx], off = document.createElement("canvas"); off.width = sN; off.height = sN;
+    var octx = off.getContext("2d"), im = octx.createImageData(sN, sN);
+    for (var j = 0; j < sN; j++) {
+      var y = -15 + (30 * j) / (sN - 1);
+      for (var i = 0; i < sN; i++) {
+        var x = -15 + (30 * i) / (sN - 1);
+        var z = d.W * ((x * x + y * y) / 450.0 - 0.5);
+        var ph = (2 * Math.PI / 0.25) * z + 0.5 * Math.PI * phase;
+        var ph2 = (2 * Math.PI / 0.25) * (z - 0.6) + 0.5 * Math.PI * phase;
+        var val = Math.max(0, Math.min(1, m.o + 0.5 * m.c * Math.cos(ph) + m.g * Math.cos(ph2)));
+        var gv = Math.round(255 * val), p = (j * sN + i) * 4;
+        im.data[p] = gv; im.data[p + 1] = gv; im.data[p + 2] = gv; im.data[p + 3] = 255;
+      }
+    }
+    octx.putImageData(im, 0, 0);
+    ctxC.drawImage(off, m.ox, 34, 155, 155);
+    ctxC.strokeStyle = "#334155"; ctxC.strokeRect(m.ox, 34, 155, 155);
+    ctxC.fillStyle = "#0f172a"; ctxC.font = "bold 11.5px sans-serif";
+    ctxC.fillText(m.name, m.ox - 25, 20);
+  }
+
+  var warnLimit = d.params.mode === "high" ? 320 : 165;
+  var box = document.getElementById("res_summary_box");
+  box.className = finalBlk > warnLimit ? "status-box alert" : "status-box ok";
+  box.textContent =
+    "분석 요약: 최종 가열 블록 " + finalBlk.toFixed(2) + "°C / 시편 " + finalSpc.toFixed(2) + "°C 도달 시, 최소제곱 평면 제거 후 순수 휨 W = " + d.W.toFixed(4) + " mm 가 산출되었습니다. " +
+    "측면 카메라(A·B)의 양 끝단 기준선 보정 처짐은 " + d.dhA.toFixed(1) + " / " + d.dhB.toFixed(1) + " μm 이며, 열전대 접촉력(" + d.params.tcForce.toFixed(1) + " mN)에 의한 원시 기울기(" + d.rawA.toFixed(1) + " / " + d.rawB.toFixed(1) + " μm)가 성공적으로 분리되었습니다.";
+}
+
+// 이벤트 바인딩
+document.getElementById("in_process").addEventListener("change", function() {
+  var pr = processPresets[this.value];
+  if (pr) {
+    document.getElementById("in_mode").value = pr.mode;
+    document.getElementById("in_target").value = pr.target;
+    document.getElementById("in_limit").value = pr.limit;
+    document.getElementById("in_ramp").value = pr.ramp;
+    document.getElementById("in_dur").value = pr.dur;
+  }
+  syncSetupLabels();
 });
 
-// Upper Chamber Back Wall
-var backWall = new THREE.Mesh(new THREE.BoxGeometry(4.2, 3.12, 0.14), steelMat);
-backWall.position.set(0, 0.96, -1.42);
-rigGroup.add(backWall);
+document.getElementById("in_mode").addEventListener("change", function() {
+  if (this.value === "high") {
+    document.getElementById("in_target").value = 300;
+    document.getElementById("in_limit").value = 330;
+    document.getElementById("in_ramp").value = 15;
+    document.getElementById("in_dur").value = 30;
+  } else {
+    document.getElementById("in_target").value = 150;
+    document.getElementById("in_limit").value = 175;
+    document.getElementById("in_ramp").value = 10;
+    document.getElementById("in_dur").value = 20;
+  }
+  syncSetupLabels();
+});
 
-// Chamber Side Walls with Side Observation Windows (for Side Cameras A & B!)
-function buildSideWallWithWindow(xPos) {
-  var grp = new THREE.Group();
-  var topSeg = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.56, 2.96), steelMat);
-  topSeg.position.set(xPos, 1.74, 0);
-  var botSeg = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.56, 2.96), steelMat);
-  botSeg.position.set(xPos, -0.32, 0);
-  var frontPil = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.0, 0.83), steelMat);
-  frontPil.position.set(xPos, 0.46, 1.065);
-  var backPil = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.0, 0.83), steelMat);
-  backPil.position.set(xPos, 0.46, -1.065);
+["in_target", "in_limit", "in_ramp", "in_dur", "in_spec", "in_gap", "in_tc", "in_ch3", "in_lift"].forEach(function(id) {
+  document.getElementById(id).addEventListener("input", syncSetupLabels);
+  document.getElementById(id).addEventListener("change", syncSetupLabels);
+});
 
-  var sideGlass = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 1.0), glassMat);
-  sideGlass.position.set(xPos, 0.46, 0);
-  sideGlass.rotation.y = xPos < 0 ? -Math.PI / 2 : Math.PI / 2;
+document.getElementById("btn_to_stage2").addEventListener("click", function() { goStage(2); });
+document.getElementById("btn_back_to_1").addEventListener("click", function() { goStage(1); });
+document.getElementById("btn_start").addEventListener("click", function() {
+  simData = runSimulationModel(getSetupParams());
+  startLivePlayback();
+});
+document.getElementById("btn_pause").addEventListener("click", function() {
+  animPaused = !animPaused;
+  this.textContent = animPaused ? "계속 재생" : "일시정지";
+});
+document.getElementById("btn_speed").addEventListener("click", function() {
+  animSpeed = animSpeed === 1 ? 2 : (animSpeed === 2 ? 4 : 1);
+  this.textContent = "배속: " + animSpeed + "x";
+});
+document.getElementById("btn_skip").addEventListener("click", function() {
+  if (animTimer) { clearInterval(animTimer); animTimer = null; }
+  renderFinalResults();
+  goStage(4);
+});
+document.getElementById("btn_back2").addEventListener("click", function() {
+  if (animTimer) { clearInterval(animTimer); animTimer = null; }
+  goStage(2);
+});
+document.getElementById("btn_replay").addEventListener("click", function() { startLivePlayback(); });
+document.getElementById("btn_reset").addEventListener("click", function() { goStage(1); });
+document.getElementById("btn_csv").addEventListener("click", function() {
+  if (simData) downloadCSV("warpage_simulation_timeseries.csv", simData.csvText);
+});
+document.getElementById("res_phase").addEventListener("change", function() { if (simData) renderFinalResults(); });
 
-  grp.add(topSeg, botSeg, frontPil, backPil, sideGlass);
-  return grp;
+document.getElementById("pill_1").addEventListener("click", function() { if (animTimer) { clearInterval(animTimer); animTimer = null; } goStage(1); });
+document.getElementById("pill_2").addEventListener("click", function() { if (animTimer) { clearInterval(animTimer); animTimer = null; } goStage(2); });
+document.getElementById("pill_3").addEventListener("click", function() { if (!simData) simData = runSimulationModel(getSetupParams()); startLivePlayback(); });
+document.getElementById("pill_4").addEventListener("click", function() { if (animTimer) { clearInterval(animTimer); animTimer = null; } if (!simData) simData = runSimulationModel(getSetupParams()); renderFinalResults(); goStage(4); });
+
+var dragging3D = false, lastX3D = 0, cv3D = document.getElementById("cv_res_3d");
+cv3D.addEventListener("mousedown", function(e) { dragging3D = true; lastX3D = e.clientX; cv3D.style.cursor = "grabbing"; });
+window.addEventListener("mouseup", function() { dragging3D = false; cv3D.style.cursor = "grab"; });
+window.addEventListener("mousemove", function(e) {
+  if (!dragging3D || !simData) return;
+  yaw3D += (e.clientX - lastX3D) * 0.015;
+  lastX3D = e.clientX;
+  draw3DFixedSurface("cv_res_3d", simData.X, simData.Y, simData.Zcorr, simData.gN, simData.gN, simData.W);
+});
+
+syncSetupLabels();
+</script>
+
+<!-- =========================================================
+     2. Three.js 3D 장비 모듈 (독립 실행 — 실패해도 위 UI 정상 동작)
+     ========================================================= -->
+<script type="module">
+try {
+  const THREE = await import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js");
+
+  const container3D = document.getElementById("three_container");
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0xdbe2ea);
+
+  const camera3D = new THREE.PerspectiveCamera(35, 720 / 460, 0.1, 100);
+  camera3D.position.set(0.85, 2.25, 10.6);
+  camera3D.lookAt(0, 0.52, 0);
+
+  const renderer3D = new THREE.WebGLRenderer({ antialias: true });
+  renderer3D.setSize(container3D.clientWidth || 720, 460);
+  renderer3D.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer3D.shadowMap.enabled = true;
+  renderer3D.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer3D.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer3D.toneMappingExposure = 1.08;
+  container3D.appendChild(renderer3D.domElement);
+
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x64748b, 1.05));
+  const dirLight = new THREE.DirectionalLight(0xffffff, 1.45);
+  dirLight.position.set(5.5, 9.0, 6.5);
+  dirLight.castShadow = true;
+  scene.add(dirLight);
+  const fillLight = new THREE.DirectionalLight(0xe2e8f0, 0.65);
+  fillLight.position.set(-5.5, 3.5, 4.5);
+  scene.add(fillLight);
+
+  const rigGroup = new THREE.Group();
+  scene.add(rigGroup);
+
+  const benchMesh = new THREE.Mesh(
+    new THREE.BoxGeometry(16, 0.22, 8.5),
+    new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.72, metalness: 0.08 })
+  );
+  benchMesh.position.set(0, -2.06, -0.4);
+  rigGroup.add(benchMesh);
+
+  const steelMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.76, roughness: 0.28 });
+  const darkChassisMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.45, roughness: 0.52 });
+  const camBodyMat = new THREE.MeshStandardMaterial({ color: 0x1e3a5f, metalness: 0.55, roughness: 0.35 });
+  const lensMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.7, roughness: 0.22 });
+  const accentRingMat = new THREE.MeshStandardMaterial({ color: 0x0ea5e9, metalness: 0.4, roughness: 0.3 });
+
+  function makeBadgeMat(text, bgColor) {
+    const cv = document.createElement("canvas");
+    cv.width = 128; cv.height = 64;
+    const ctx = cv.getContext("2d");
+    ctx.fillStyle = bgColor || "#0f172a"; ctx.fillRect(0, 0, 128, 64);
+    ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 4; ctx.strokeRect(2, 2, 124, 60);
+    ctx.fillStyle = "#ffffff"; ctx.font = "bold 30px sans-serif";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(text, 64, 34);
+    return new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv) });
+  }
+
+  // 하단 제어 캐비닛
+  const lowerCabinet = new THREE.Mesh(new THREE.BoxGeometry(4.4, 1.35, 3.1), darkChassisMat);
+  lowerCabinet.position.set(0, -1.28, 0);
+  rigGroup.add(lowerCabinet);
+
+  const swMesh = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.34, 0.12), new THREE.MeshStandardMaterial({ color: 0x0f172a }));
+  swMesh.position.set(-1.65, -1.28, 1.58);
+  rigGroup.add(swMesh);
+
+  const estopYellow = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.08, 24), new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.4 }));
+  estopYellow.rotation.x = Math.PI / 2; estopYellow.position.set(1.52, -1.28, 1.58);
+  const estopRed = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.14, 24), new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.35 }));
+  estopRed.rotation.x = Math.PI / 2; estopRed.position.set(1.52, -1.28, 1.62);
+  rigGroup.add(estopYellow, estopRed);
+
+  // 하단 디지털 LCD
+  const lcdCanvas = document.createElement("canvas");
+  lcdCanvas.width = 256; lcdCanvas.height = 128;
+  const lcdCtx = lcdCanvas.getContext("2d");
+  const lcdTex = new THREE.CanvasTexture(lcdCanvas);
+  const lcdScreen = new THREE.Mesh(new THREE.PlaneGeometry(1.38, 0.68), new THREE.MeshBasicMaterial({ map: lcdTex }));
+  lcdScreen.position.set(-0.05, -1.28, 1.56);
+  rigGroup.add(lcdScreen);
+
+  function updateLCDTexture(blk, spc, wMm) {
+    lcdCtx.fillStyle = "#062033"; lcdCtx.fillRect(0, 0, 256, 128);
+    lcdCtx.strokeStyle = "#38bdf8"; lcdCtx.lineWidth = 4; lcdCtx.strokeRect(4, 4, 248, 120);
+    lcdCtx.fillStyle = "#7dd3fc"; lcdCtx.font = "bold 20px monospace"; lcdCtx.fillText("BLK (CH1)   SPC (CH3)", 16, 34);
+    lcdCtx.fillStyle = "#fde047"; lcdCtx.font = "bold 34px monospace"; lcdCtx.fillText(blk.toFixed(0).padStart(3, " ") + "°C", 16, 76);
+    lcdCtx.fillStyle = "#4ade80"; lcdCtx.fillText(spc.toFixed(0).padStart(3, " ") + "°C", 142, 76);
+    lcdCtx.fillStyle = "#e2e8f0"; lcdCtx.font = "bold 18px monospace"; lcdCtx.fillText("WARPAGE W: " + wMm.toFixed(3) + " mm", 16, 110);
+    lcdTex.needsUpdate = true;
+  }
+
+  const glassMat = new THREE.MeshPhysicalMaterial({
+    color: 0xe0f2fe, transparent: true, opacity: 0.18, roughness: 0.08, metalness: 0.05, reflectivity: 0.9, depthWrite: false
+  });
+
+  // 챔버 후면·측면(관찰창 포함)·상부 지붕
+  const backWall = new THREE.Mesh(new THREE.BoxGeometry(4.2, 3.12, 0.14), steelMat);
+  backWall.position.set(0, 0.96, -1.42);
+  rigGroup.add(backWall);
+
+  function buildSideWallWithWindow(xPos) {
+    const grp = new THREE.Group();
+    const topSeg = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.56, 2.96), steelMat); topSeg.position.set(xPos, 1.74, 0);
+    const botSeg = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.56, 2.96), steelMat); botSeg.position.set(xPos, -0.32, 0);
+    const frontPil = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.0, 0.83), steelMat); frontPil.position.set(xPos, 0.46, 1.065);
+    const backPil = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.0, 0.83), steelMat); backPil.position.set(xPos, 0.46, -1.065);
+    const sideGlass = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 1.0), glassMat);
+    sideGlass.position.set(xPos, 0.46, 0); sideGlass.rotation.y = xPos < 0 ? -Math.PI / 2 : Math.PI / 2;
+    grp.add(topSeg, botSeg, frontPil, backPil, sideGlass);
+    return grp;
+  }
+  rigGroup.add(buildSideWallWithWindow(-2.03), buildSideWallWithWindow(2.03));
+
+  const roofFront = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.14, 0.78), steelMat); roofFront.position.set(0, 2.48, 1.09);
+  const roofBack = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.14, 0.78), steelMat); roofBack.position.set(0, 2.48, -1.09);
+  const roofLeft = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.14, 1.4), steelMat); roofLeft.position.set(-1.5, 2.48, 0);
+  const roofRight = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.14, 1.4), steelMat); roofRight.position.set(1.5, 2.48, 0);
+  const topGlass = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 1.4), glassMat);
+  topGlass.rotation.x = -Math.PI / 2; topGlass.position.set(0, 2.49, 0);
+  rigGroup.add(roofFront, roofBack, roofLeft, roofRight, topGlass);
+
+  // 상부 카메라 C & 갠트리
+  const mastL = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.25, 0.16), steelMat); mastL.position.set(-1.35, 3.12, -0.15);
+  const mastR = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.25, 0.16), steelMat); mastR.position.set(1.35, 3.12, -0.15);
+  const crossBar = new THREE.Mesh(new THREE.BoxGeometry(2.86, 0.16, 0.18), steelMat); crossBar.position.set(0, 3.68, -0.15);
+  const camCBody = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.62, 0.56), camBodyMat); camCBody.position.set(0, 3.35, 0);
+  const camCLens = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.24, 0.52, 24), lensMat); camCLens.position.set(0, 2.82, 0);
+  const camCRing = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.06, 24), accentRingMat); camCRing.position.set(0, 2.66, 0);
+  const camCBadge = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.22), makeBadgeMat("CAM C", "#1e3a8a")); camCBadge.position.set(0, 3.35, 0.29);
+  rigGroup.add(mastL, mastR, crossBar, camCBody, camCLens, camCRing, camCBadge);
+
+  // 측면 카메라 A · B 2대
+  function buildSideCamera(sideDir, labelText) {
+    const grp = new THREE.Group();
+    const baseX = sideDir * 3.15;
+    const postBase = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.4, 0.12, 24), darkChassisMat); postBase.position.set(baseX, -1.9, 0);
+    const postRod = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 2.18, 20), steelMat); postRod.position.set(baseX, -0.78, 0);
+    const clamp = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.22, 0.36), darkChassisMat); clamp.position.set(baseX, 0.2, 0);
+    const body = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.58, 0.58), camBodyMat); body.position.set(baseX, 0.48, 0);
+    const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.22, 0.62, 24), lensMat);
+    lens.rotation.z = Math.PI / 2; lens.position.set(baseX - sideDir * 0.62, 0.48, 0);
+    const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.21, 0.06, 24), accentRingMat);
+    ring.rotation.z = Math.PI / 2; ring.position.set(baseX - sideDir * 0.76, 0.48, 0);
+    const badge = new THREE.Mesh(new THREE.PlaneGeometry(0.56, 0.28), makeBadgeMat(labelText, "#0f766e"));
+    badge.position.set(baseX, 0.48, 0.30);
+    grp.add(postBase, postRod, clamp, body, lens, ring, badge);
+    return grp;
+  }
+  rigGroup.add(buildSideCamera(-1, "CAM A"), buildSideCamera(1, "CAM B"));
+
+  // 45° 경사 LED 조명 + 내부 배경 조명
+  const ledGroup = new THREE.Group();
+  ledGroup.position.set(1.08, 2.95, 0.15);
+  ledGroup.rotation.z = Math.PI / 4;
+  const ledHousing = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.24, 0.36), darkChassisMat);
+  const ledEmitter = new THREE.Mesh(new THREE.PlaneGeometry(0.38, 0.28), new THREE.MeshBasicMaterial({ color: 0xfffbeb, side: THREE.DoubleSide }));
+  ledEmitter.rotation.x = Math.PI / 2; ledEmitter.position.set(0, -0.13, 0);
+  const beamCone = new THREE.Mesh(
+    new THREE.ConeGeometry(0.85, 2.7, 24, 1, true),
+    new THREE.MeshBasicMaterial({ color: 0xfef3c7, transparent: true, opacity: 0.11, side: THREE.DoubleSide, depthWrite: false })
+  );
+  beamCone.position.set(0, -1.48, 0);
+  ledGroup.add(ledHousing, ledEmitter, beamCone);
+  rigGroup.add(ledGroup);
+
+  const obliqueSpot = new THREE.SpotLight(0xfffbeb, 2.4, 9, Math.PI / 4, 0.55, 1);
+  obliqueSpot.position.set(1.08, 2.85, 0.15);
+  obliqueSpot.target.position.set(0, 0.25, 0);
+  rigGroup.add(obliqueSpot, obliqueSpot.target);
+
+  const backLedPanel = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.58, 0.06), new THREE.MeshBasicMaterial({ color: 0xfef9c3 }));
+  backLedPanel.position.set(0, 0.72, -1.32);
+  rigGroup.add(backLedPanel);
+  const interiorLight = new THREE.PointLight(0xfff7ed, 1.35, 6.5);
+  interiorLight.position.set(0, 0.95, -0.6);
+  rigGroup.add(interiorLight);
+
+  // 내부 가열부 · 지지대 · 격자 · 시편
+  const innerDeck = new THREE.Mesh(new THREE.BoxGeometry(3.35, 0.16, 2.2), new THREE.MeshStandardMaterial({ color: 0xe6d5b8, roughness: 0.7, metalness: 0.05 }));
+  innerDeck.position.set(0, -0.45, 0);
+  rigGroup.add(innerDeck);
+
+  const heaterMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.72, roughness: 0.34 });
+  const heaterBlock = new THREE.Mesh(new THREE.BoxGeometry(1.48, 0.42, 1.25), heaterMat);
+  heaterBlock.position.set(0, -0.15, 0);
+  rigGroup.add(heaterBlock);
+
+  const cartMat = new THREE.MeshStandardMaterial({ color: 0x334155, emissive: 0x000000, roughness: 0.4 });
+  const cartL = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.08, 18), cartMat);
+  cartL.rotation.x = Math.PI / 2; cartL.position.set(-0.36, -0.16, 0.62);
+  const cartR = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.08, 18), cartMat);
+  cartR.rotation.x = Math.PI / 2; cartR.position.set(0.36, -0.16, 0.62);
+  rigGroup.add(cartL, cartR);
+
+  const railMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.85, roughness: 0.25 });
+  const railLeft = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.14, 1.35), railMat); railLeft.position.set(-0.42, 0.12, 0);
+  const railRight = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.14, 1.35), railMat); railRight.position.set(0.42, 0.12, 0);
+  rigGroup.add(railLeft, railRight);
+
+  const gratingGroup = new THREE.Group();
+  gratingGroup.position.set(0, 0.75, 0);
+  const f1 = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.08, 0.08), heaterMat); f1.position.set(0, 0, 0.68);
+  const f2 = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.08, 0.08), heaterMat); f2.position.set(0, 0, -0.68);
+  const f3 = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 1.44), heaterMat); f3.position.set(-0.68, 0, 0);
+  const f4 = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 1.44), heaterMat); f4.position.set(0.68, 0, 0);
+  gratingGroup.add(f1, f2, f3, f4);
+  for (let gx = -0.58; gx <= 0.58; gx += 0.08) {
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.03, 1.32), darkChassisMat);
+    bar.position.set(gx, 0, 0);
+    gratingGroup.add(bar);
+  }
+  rigGroup.add(gratingGroup);
+
+  const specGeo = new THREE.PlaneGeometry(1.25, 1.25, 28, 28);
+  specGeo.rotateX(-Math.PI / 2);
+  const moireTexCanvas = document.createElement("canvas");
+  moireTexCanvas.width = 160; moireTexCanvas.height = 160;
+  const moireTexCtx = moireTexCanvas.getContext("2d");
+  const moireTexture = new THREE.CanvasTexture(moireTexCanvas);
+  const specimenMesh = new THREE.Mesh(specGeo, new THREE.MeshStandardMaterial({
+    map: moireTexture, roughness: 0.38, metalness: 0.12, side: THREE.DoubleSide
+  }));
+  specimenMesh.position.set(0, 0.24, 0);
+  rigGroup.add(specimenMesh);
+
+  // 전면 도어 프레임 + 유리창
+  const doorFrameGroup = new THREE.Group();
+  doorFrameGroup.position.set(0, 0.96, 1.44);
+  const topBar = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.26, 0.12), steelMat); topBar.position.set(0, 1.44, 0);
+  const botBar = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.26, 0.12), steelMat); botBar.position.set(0, -1.44, 0);
+  const leftBar = new THREE.Mesh(new THREE.BoxGeometry(0.28, 2.62, 0.12), steelMat); leftBar.position.set(-1.96, 0, 0);
+  const rightBar = new THREE.Mesh(new THREE.BoxGeometry(0.28, 2.62, 0.12), steelMat); rightBar.position.set(1.96, 0, 0);
+  const gasketMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.85, metalness: 0.1 });
+  const gTop = new THREE.Mesh(new THREE.BoxGeometry(3.45, 0.08, 0.14), gasketMat); gTop.position.set(0, 1.26, 0.01);
+  const gBot = new THREE.Mesh(new THREE.BoxGeometry(3.45, 0.08, 0.14), gasketMat); gBot.position.set(0, -1.26, 0.01);
+  const gL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.44, 0.14), gasketMat); gL.position.set(-1.68, 0, 0.01);
+  const gR = new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.44, 0.14), gasketMat); gR.position.set(1.68, 0, 0.01);
+  const latch = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.55, 0.18), steelMat); latch.position.set(2.12, -0.1, 0.03);
+  const glassPane = new THREE.Mesh(new THREE.PlaneGeometry(3.32, 2.44), glassMat); glassPane.position.set(0, 0, 0.01);
+  doorFrameGroup.add(topBar, botBar, leftBar, rightBar, gTop, gBot, gL, gR, latch, glassPane);
+  rigGroup.add(doorFrameGroup);
+
+  function updateMoire(curW, phaseStep, specType) {
+    const N = 160, img = moireTexCtx.createImageData(N, N);
+    const contrast = specType === "transparent" ? 0.24 : (specType === "coated" ? 0.88 : 0.96);
+    const offset = specType === "transparent" ? 0.68 : 0.50;
+    const ghost = specType === "transparent" ? 0.09 : 0.0;
+    for (let j = 0; j < N; j++) {
+      const y = -15.0 + (30.0 * j) / (N - 1);
+      for (let i = 0; i < N; i++) {
+        const x = -15.0 + (30.0 * i) / (N - 1);
+        const zMm = curW * ((x * x + y * y) / 450.0 - 0.5);
+        const ph = (2 * Math.PI / 0.25) * zMm + 0.5 * Math.PI * phaseStep;
+        const ph2 = (2 * Math.PI / 0.25) * (zMm - 0.6) + 0.5 * Math.PI * phaseStep;
+        const val = Math.max(0, Math.min(1, offset + 0.5 * contrast * Math.cos(ph) + ghost * Math.cos(ph2)));
+        const g = Math.round(255 * val), p = (j * N + i) * 4;
+        if (specType === "transparent") {
+          img.data[p] = g; img.data[p + 1] = Math.min(255, g + 20); img.data[p + 2] = 255;
+        } else {
+          img.data[p] = g; img.data[p + 1] = g; img.data[p + 2] = g;
+        }
+        img.data[p + 3] = 255;
+      }
+    }
+    moireTexCtx.putImageData(img, 0, 0);
+    moireTexture.needsUpdate = true;
+    const hudCv = document.getElementById("cv_hud_moire");
+    hudCv.getContext("2d").drawImage(moireTexCanvas, 0, 0, hudCv.width, hudCv.height);
+  }
+
+  let isDragging = false, prevX = 0, angleY = 0.06;
+  container3D.addEventListener("mousedown", (e) => { isDragging = true; prevX = e.clientX; });
+  window.addEventListener("mouseup", () => { isDragging = false; });
+  window.addEventListener("mousemove", (e) => {
+    if (!isDragging) return;
+    angleY = Math.max(-0.85, Math.min(0.85, angleY + (e.clientX - prevX) * 0.008));
+    prevX = e.clientX;
+    rigGroup.rotation.y = angleY;
+    renderer3D.render(scene, camera3D);
+  });
+
+  window.rig3D = {
+    resize() {
+      const w = container3D.clientWidth || 720;
+      camera3D.aspect = w / 460;
+      camera3D.updateProjectionMatrix();
+      renderer3D.setSize(w, 460);
+      renderer3D.render(scene, camera3D);
+    },
+    update(blkTemp, spcTemp, curW, gap, specType, phaseStep) {
+      const pos = specGeo.attributes.position;
+      const amp = curW * 0.28;
+      for (let k = 0; k < pos.count; k++) {
+        const nx = pos.getX(k) / 0.625, nz = pos.getZ(k) / 0.625;
+        pos.setY(k, amp * 0.5 * (nx * nx + nz * nz));
+      }
+      pos.needsUpdate = true;
+      specGeo.computeVertexNormals();
+      gratingGroup.position.y = 0.34 + gap * 0.14;
+      const tRatio = Math.min(1, Math.max(0, (blkTemp - 25) / 295));
+      heaterMat.color.setRGB(0.58 + 0.38 * tRatio, 0.64 - 0.38 * tRatio, 0.72 - 0.45 * tRatio);
+      cartMat.emissive.setRGB(0.85 * tRatio, 0.15 * tRatio, 0.02 * tRatio);
+      updateLCDTexture(blkTemp, spcTemp, curW);
+      updateMoire(curW, phaseStep, specType);
+      renderer3D.render(scene, camera3D);
+    }
+  };
+
+  window.rig3D.update(25, 25, 0.0, 3.0, "opaque", 0);
+} catch (err) {
+  console.warn("Three.js 3D 로드 실패 (기본 UI는 정상 작동):", err);
 }
-rigGroup.add(buildSideWallWithWindow(-2.03));
-rigGroup.add(buildSideWallWithWindow(2.03));
-
-// Top Roof with Upper Observation Window Frame
-var roofFront = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.14, 0.78), steelMat); roofFront.position.set(0, 2.48, 1.09);
-var roofBack = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.14, 0.78), steelMat); roofBack.position.set(0, 2.48, -1.09);
-var roofLeft = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.14, 1.4), steelMat); roofLeft.position.set(-1.5, 2.48, 0);
-var roofRight = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.14, 1.4), steelMat); roofRight.position.set(1.5, 2.48, 0);
-var topGlass = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 1.4), glassMat);
-topGlass.rotation.x = -Math.PI / 2;
-topGlass.position.set(0, 2.49, 0);
-rigGroup.add(roofFront, roofBack, roofLeft, roofRight, topGlass);
-
-// =========================================================
-// 1. Top Camera C & Gantry Mast (상부 카메라 C)
-// =========================================================
-var gantryGroup = new THREE.Group();
-var mastL = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.25, 0.16), steelMat); mastL.position.set(-1.35, 3.12, -0.15);
-var mastR = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.25, 0.16), steelMat); mastR.position.set(1.35, 3.12, -0.15);
-var crossBar = new THREE.Mesh(new THREE.BoxGeometry(2.86, 0.16, 0.18), steelMat); crossBar.position.set(0, 3.68, -0.15);
-var camCBody = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.62, 0.56), camBodyMat); camCBody.position.set(0, 3.35, 0);
-var camCLens = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.24, 0.52, 24), lensMat); camCLens.position.set(0, 2.82, 0);
-var camCRing = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.06, 24), accentRingMat); camCRing.position.set(0, 2.66, 0);
-var camCBadge = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.22), makeBadgeMat("CAM C", "#1e3a8a"));
-camCBadge.position.set(0, 3.35, 0.29);
-gantryGroup.add(mastL, mastR, crossBar, camCBody, camCLens, camCRing, camCBadge);
-rigGroup.add(gantryGroup);
-
-// =========================================================
-// 2. Two Side Cameras A & B on Optical Posts (측면 카메라 A · B)
-// =========================================================
-function buildSideCamera(sideDir, labelText) {
-  // sideDir: -1 for Left (Camera A), +1 for Right (Camera B)
-  var grp = new THREE.Group();
-  var baseX = sideDir * 3.15;
-
-  // Optical post base plate on lab bench
-  var postBase = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.4, 0.12, 24), darkChassisMat);
-  postBase.position.set(baseX, -1.9, 0);
-  // Vertical stainless optical post
-  var postRod = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 2.18, 20), steelMat);
-  postRod.position.set(baseX, -0.78, 0);
-  // Mount clamp
-  var clamp = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.22, 0.36), darkChassisMat);
-  clamp.position.set(baseX, 0.2, 0);
-
-  // Camera body
-  var body = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.58, 0.58), camBodyMat);
-  body.position.set(baseX, 0.48, 0);
-  body.castShadow = true;
-
-  // Lens barrel pointing inward toward the side window
-  var lens = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.22, 0.62, 24), lensMat);
-  lens.rotation.z = Math.PI / 2;
-  lens.position.set(baseX - sideDir * 0.62, 0.48, 0);
-
-  // Accent focus ring on lens
-  var ring = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.21, 0.06, 24), accentRingMat);
-  ring.rotation.z = Math.PI / 2;
-  ring.position.set(baseX - sideDir * 0.76, 0.48, 0);
-
-  // Front-facing label badge on camera body
-  var badge = new THREE.Mesh(new THREE.PlaneGeometry(0.56, 0.28), makeBadgeMat(labelText, "#0f766e"));
-  badge.position.set(baseX, 0.48, 0.30);
-
-  grp.add(postBase, postRod, clamp, body, lens, ring, badge);
-  return grp;
-}
-rigGroup.add(buildSideCamera(-1, "CAM A"));
-rigGroup.add(buildSideCamera(1, "CAM B"));
-
-// =========================================================
-// 3. 45° Oblique LED Illuminator & Chamber Backlight Lighting
-// =========================================================
-// 45° LED Housing mounted near upper-right of top gantry aimed at specimen
-var ledGroup = new THREE.Group();
-ledGroup.position.set(1.08, 2.95, 0.15);
-ledGroup.rotation.z = Math.PI / 4;
-
-var ledHousing = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.24, 0.36), darkChassisMat);
-var ledEmitter = new THREE.Mesh(
-  new THREE.PlaneGeometry(0.38, 0.28),
-  new THREE.MeshBasicMaterial({ color: 0xfffbeb, side: THREE.DoubleSide })
-);
-ledEmitter.rotation.x = Math.PI / 2;
-ledEmitter.position.set(0, -0.13, 0);
-
-// Translucent volumetric 45° light beam cone
-var beamCone = new THREE.Mesh(
-  new THREE.ConeGeometry(0.85, 2.7, 24, 1, true),
-  new THREE.MeshBasicMaterial({
-    color: 0xfef3c7,
-    transparent: true,
-    opacity: 0.11,
-    side: THREE.DoubleSide,
-    depthWrite: false
-  })
-);
-beamCone.position.set(0, -1.48, 0);
-ledGroup.add(ledHousing, ledEmitter, beamCone);
-rigGroup.add(ledGroup);
-
-// Actual Three.js SpotLight from the 45° LED aimed at the specimen
-var obliqueSpot = new THREE.SpotLight(0xfffbeb, 2.4, 9, Math.PI / 4, 0.55, 1);
-obliqueSpot.position.set(1.08, 2.85, 0.15);
-obliqueSpot.target.position.set(0, 0.25, 0);
-rigGroup.add(obliqueSpot);
-rigGroup.add(obliqueSpot.target);
-
-// Chamber Interior Backlight LED Panel (warm-white diffuser on back wall)
-var backLedPanel = new THREE.Mesh(
-  new THREE.BoxGeometry(1.5, 0.58, 0.06),
-  new THREE.MeshBasicMaterial({ color: 0xfef9c3 })
-);
-backLedPanel.position.set(0, 0.72, -1.32);
-rigGroup.add(backLedPanel);
-
-var interiorPointLight = new THREE.PointLight(0xfff7ed, 1.35, 6.5);
-interiorPointLight.position.set(0, 0.95, -0.6);
-rigGroup.add(interiorPointLight);
-
-// =========================================================
-// 4. Chamber Interior: Base Deck, Heater Block, Cartridge Heaters, Rails, Grating, Specimen
-// =========================================================
-var innerDeck = new THREE.Mesh(
-  new THREE.BoxGeometry(3.35, 0.16, 2.2),
-  new THREE.MeshStandardMaterial({ color: 0xe6d5b8, roughness: 0.7, metalness: 0.05 })
-);
-innerDeck.position.set(0, -0.45, 0);
-rigGroup.add(innerDeck);
-
-var heaterMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.72, roughness: 0.34 });
-var heaterBlock = new THREE.Mesh(new THREE.BoxGeometry(1.48, 0.42, 1.25), heaterMat);
-heaterBlock.position.set(0, -0.15, 0);
-rigGroup.add(heaterBlock);
-
-// Two Cartridge Heater Ports on Front Face of Heater Block
-var cartMat = new THREE.MeshStandardMaterial({ color: 0x334155, emissive: 0x000000, roughness: 0.4 });
-var cartL = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.08, 18), cartMat);
-cartL.rotation.x = Math
+</script>
+</body>
+</html>
