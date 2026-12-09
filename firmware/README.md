@@ -28,5 +28,5 @@ all tests passed
 The P-mode steady states match the simulator: 236.78, 147.79 and 86.89 °C.
 
 ## Not yet verified
-- The sketch has not been compiled for or flashed to a board. Check the pin polarity against the wired switches with the heater leads disconnected.
+- The Arduino Uno target build and host tests passed in [Actions run 2](https://github.com/Ulsan-Whale/warpage-observation-rig/actions/runs/48252693452), commit ec4e03d. The sketch has not been flashed to a physical board. Check the pin polarity against the wired switches with the heater leads disconnected.
 - Plant constants (3.6 K/W, 175 J/K, specimen gain 0.90, τ 115 s) are model values. Re-tune both loops from the first measured step response.
