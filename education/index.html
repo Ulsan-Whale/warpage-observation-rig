@@ -379,15 +379,15 @@
 
       <div class="chart-box">
         <div class="chart-title">
-          <span>2. 상부 카메라 C 섀도 모아레 간섭 무늬</span>
+          <span>2. 상부 카메라 C · 위상 영상과 높이 지도</span>
           <select id="res_phase" style="padding:3px 6px; font-size:0.8rem; border-radius:4px;">
             <option value="0">위상 Step 0 (0°)</option>
             <option value="1">위상 Step 1 (90°)</option>
             <option value="2">위상 Step 2 (180°)</option>
-            <option value="3">위상 Step 3 (270°)</option>
+            <option value="3">위상 Step 3 (270°)</option><option value="map">영상으로 복원한 높이 지도</option>
           </select>
         </div>
-        <canvas class="report-cv" id="cv_res_moire" width="560" height="270"></canvas><h3>네 영상으로 복원한 높이 지도</h3><canvas id="recovered" style="width:100%;max-width:280px;image-rendering:pixelated"></canvas><p id="opticsReadout"></p><p id="gapSummary"></p><small>간극은 Rev.B Si/Cu 모서리 상승 비례식을 적용한 추정치입니다. 다른 시편에는 같은 비율을 가정합니다.</small><details><summary>PNG 네 장으로 복원</summary><p>같은 시편 영역을 잘라 정렬한 영상, 한 주기 높이 0.25 mm, 인접 픽셀 높이차 0.125 mm 미만 조건입니다.</p><label>0° <input type="file" id="png0" accept="image/png"></label><label>90° <input type="file" id="png1" accept="image/png"></label><label>180° <input type="file" id="png2" accept="image/png"></label><label>270° <input type="file" id="png3" accept="image/png"></label><button id="loadPhaseFiles">높이 지도 복원</button></details>
+        <canvas class="report-cv" id="cv_res_moire" width="560" height="270"></canvas><section id="mapView" hidden><div style="display:flex;align-items:center;justify-content:center;gap:14px"><canvas id="recovered" style="width:min(60%,235px);height:auto;image-rendering:pixelated"></canvas><canvas id="legend" width="75" height="184" aria-label="높이 눈금, 마이크로미터"></canvas></div><p id="opticsReadout"></p><details><summary>PNG 네 장으로 복원</summary><p>같은 시편 영역을 잘라 정렬한 영상, 한 주기 높이 0.25 mm, 인접 픽셀 높이차 0.125 mm 미만 조건입니다.</p><label>0° <input type="file" id="png0" accept="image/png"></label><label>90° <input type="file" id="png1" accept="image/png"></label><label>180° <input type="file" id="png2" accept="image/png"></label><label>270° <input type="file" id="png3" accept="image/png"></label><button id="loadPhaseFiles">높이 지도 복원</button></details></section><p id="gapSummary"></p><small>간극은 Rev.B Si/Cu 모서리 상승 비례식을 적용한 추정치입니다. 다른 시편에는 같은 비율을 가정합니다.</small>
       </div>
 
       <div class="chart-box">
@@ -1068,9 +1068,13 @@ function plotRecovered(frames,nx,ny,model){
  const r=recoverFour(frames,nx,ny);
  const cv=el('recovered');cv.width=nx;cv.height=ny;
  const ctx=cv.getContext('2d'),img=ctx.createImageData(nx,ny);
- r.Zcorr.forEach((v,k)=>{const f=(v-r.zmin)/(r.W||1);img.data.set([250*f,65+100*(1-Math.abs(2*f-1)),230*(1-f),255],4*k);});
+ r.Zcorr.forEach((v,k)=>{const f=v+0.5;img.data.set([...viridisColor(f),255],4*k);});
  ctx.putImageData(img,0,0);
- el('opticsReadout').textContent='복원 W '+r.W.toFixed(5)+' mm · 높이 범위 '+r.zmin.toFixed(4)+' ~ '+r.zmax.toFixed(4)+' mm (파랑 → 빨강)'+(model==null?'':' · 모델 W '+model.toFixed(5)+' mm · 차이 '+((r.W-model)*1000).toFixed(2)+' µm');
+ const bar=el('legend').getContext('2d');bar.clearRect(0,0,75,184);bar.font='12px sans-serif';
+ for(let j=0;j<=150;j++){bar.fillStyle='rgb('+viridisColor(1-j/150).join(',')+')';bar.fillRect(2,15+j,12,1);}
+ for(let j=0;j<5;j++){bar.fillStyle='#24384a';const v=500-j*250;bar.fillText((v>0?'+':'')+v,20,19+j*37.5);}
+ bar.fillText('µm',20,181);
+ el('opticsReadout').textContent='복원 W '+r.W.toFixed(5)+' mm · 높이 범위 '+r.zmin.toFixed(4)+' ~ '+r.zmax.toFixed(4)+' mm (고정 색상 범위 ±500 µm)'+(model==null?'':' · 모델 W '+model.toFixed(5)+' mm · 차이 '+((r.W-model)*1000).toFixed(2)+' µm');
 }
 async function loadPhaseFiles(){
  try{
@@ -1284,11 +1288,13 @@ function renderFinalResults() {
   ]);
 
   var phase = parseInt(document.getElementById("res_phase").value, 10);
-  const frames=[0,1,2,3].map(k=>drawMoireCanvas(null,d.Zraw,d.gN,k,d.params.specType));
-  plotRecovered(frames,d.gN,d.gN,d.W);
+  const mapMode=el('res_phase').value==='map';
+  el('mapView').hidden=!mapMode; el('cv_res_moire').style.display=mapMode?'none':'block';
+  if(mapMode){const frames=[0,1,2,3].map(k=>drawMoireCanvas(null,d.Zraw,d.gN,k,d.params.specType));
+  plotRecovered(frames,d.gN,d.gN,d.W);}
   let worst=0;for(let k=1;k<d.wArr.length;k++)if(Math.abs(d.wArr[k])>Math.abs(d.wArr[worst]))worst=k;
   el("gapSummary").textContent="모델 예측 간극 · 현재 "+clearanceText(d.params.gap,d.wArr[idx])+" / 운전 중 최소 "+clearanceText(d.params.gap,d.wArr[worst])+" ("+d.tArr[worst].toFixed(2)+"분)";
-  drawMoireCanvas("cv_res_moire", d.Zraw, d.gN, phase, d.params.specType);
+  if(!mapMode) drawMoireCanvas("cv_res_moire", d.Zraw, d.gN, phase, d.params.specType);
   draw3DFixedSurface("cv_res_3d", d.X, d.Y, d.Zcorr, d.gN, d.gN, d.W);
 
   var xg = new Float64Array(d.gN);
