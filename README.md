@@ -65,3 +65,23 @@ warpage-observation-rig/
 | `Rev.D` · 저장소 문서 통합 | 루트 `README.md` 내 중복 본문·미닫힌 코드 펜스 및 하위 폴더 경로 혼재 | 초안과 상세본 병합 중 코드 블록(` ``` `) 누락 및 `src/` 내 중복 `README.md` 잔존 | 루트 `README.md` 단일 구조 통합, `GitHub Pages` 루트(`main / (root)`) 연결 및 대시보드 링크 명시 | 완료 |
 | `후속` · 3D FEM · 실측 교정 | 2D 수치 모델 기반 들뜸 검증 및 합성 영상·가상 시연 단계의 한계 | 3D 비선형 마찰 접촉 FEM 및 실물 제작 후 기준 단차 교정 미실시 | 3D 접촉 FEM 교차 검증, 기준 평판·단차 시편(`0.1/0.5/1.0 mm`) 기반 실측 교정 및 `Rev.C` 내열 하드웨어 실물 검증 | 예정 |
 
+
+
+## 최종 재현 자료
+[확장판](https://warpage-education-lab.browncrown64.chatgpt.site/) · [시뮬레이터 소스](education/index.html) · [가공도](cad-fem/RevC_DFM.pdf) · [제어 펌웨어와 호스트 테스트](firmware)
+
+- [#4 [Rev.B] 지지대 구속 효과와 접촉 열저항 효과가 섞임](https://github.com/Ulsan-Whale/warpage-observation-rig/issues/4)
+- [#5 [Rev.C] MACOR 전면 판으로 교체하면 하부 전도가 오히려 증가](https://github.com/Ulsan-Whale/warpage-observation-rig/issues/5)
+- [#6 [Rev.C] 금속 체결 볼트가 단열층을 우회하는 열교](https://github.com/Ulsan-Whale/warpage-observation-rig/issues/6)
+- [#7 [Rev.C] 시편 평균 300 °C에 필요한 블록 온도가 웹 차단값보다 높음](https://github.com/Ulsan-Whale/warpage-observation-rig/issues/7)
+- [#8 [Rev.C] 관측창 반사·열 흔들림, 주 제어 이상 시 가열 지속 위험](https://github.com/Ulsan-Whale/warpage-observation-rig/issues/8)
+- [#9 [v1] 빈 차트·평면처럼 보이는 3D 메시, 배포 후 구버전 화면](https://github.com/Ulsan-Whale/warpage-observation-rig/issues/9)
+- [#10 [v1] 합성 휨이 2배로 출력(0.96114 → 1.92197 mm)](https://github.com/Ulsan-Whale/warpage-observation-rig/issues/10)
+- [#11 [v1] 고온 모드 목표 200 °C에서 조기 차단](https://github.com/Ulsan-Whale/warpage-observation-rig/issues/11)
+- [#12 [v1] CSV 휨 값이 모든 시점에서 같음, 측면 높이차에 기울기 포함](https://github.com/Ulsan-Whale/warpage-observation-rig/issues/12)
+- [#13 [v2] 블록 상한만 바꿔도 고온 시편 목표 편차가 지속](https://github.com/Ulsan-Whale/warpage-observation-rig/issues/13)
+- [#14 [V4] 공정 변경 후 시편 선택지가 비어 있음](https://github.com/Ulsan-Whale/warpage-observation-rig/issues/14)
+- [#15 [V4] 실험 시작 직후 결과로 넘어가 3D 재생이 보이지 않음 / 차단 뒤 결과가 평평해 보임](https://github.com/Ulsan-Whale/warpage-observation-rig/issues/15)
+- [#16 [V4] 이상 신호를 운전 중 직접 입력하기 어려움 / 단면 표시 위치 오류](https://github.com/Ulsan-Whale/warpage-observation-rig/issues/16)
+- [#17 [확장판] 높이 지도 모드에서 5번 명암비 패널이 검게 표시](https://github.com/Ulsan-Whale/warpage-observation-rig/issues/17)
+- [#18 [확장판] 리플로 245 °C에서 시편이 목표보다 8.2 °C 낮음](https://github.com/Ulsan-Whale/warpage-observation-rig/issues/18)
